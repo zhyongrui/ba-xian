@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
+FALLBACK_CATALOG_PATH = SKILL_DIR / "data" / "official_price_catalog.json"
 UA = "Baxian-PriceBot/1 (+https://baxian.zhiwu.net.cn)"
 TIMEOUT = 25
 
@@ -387,7 +388,7 @@ def index_google(html: str) -> dict[str, dict[str, Any]]:
     return out
 
 
-def load_catalog() -> dict[str, dict[str, Any]]:
+def load_live_catalog() -> dict[str, dict[str, Any]]:
     catalog: dict[str, dict[str, Any]] = {}
     errors: list[str] = []
     loaders = {
@@ -409,21 +410,65 @@ def load_catalog() -> dict[str, dict[str, Any]]:
     return catalog
 
 
+def load_fallback_catalog() -> tuple[dict[str, dict[str, Any]], str | None]:
+    """Bundled official list-price snapshot shipped with the skill."""
+    if not FALLBACK_CATALOG_PATH.is_file():
+        return {}, None
+    try:
+        data = json.loads(FALLBACK_CATALOG_PATH.read_text())
+    except json.JSONDecodeError:
+        return {}, None
+    snapshot_at = data.get("snapshot_at")
+    prices = data.get("prices") or {}
+    out: dict[str, dict[str, Any]] = {}
+    if isinstance(prices, dict):
+        for key, hit in prices.items():
+            if not isinstance(hit, dict):
+                continue
+            if hit.get("input_per_mtok") is None or hit.get("output_per_mtok") is None:
+                continue
+            out[key] = dict(hit)
+    return out, snapshot_at
+
+
 def resolve_official_key(model_id: str) -> str:
     return ALIASES.get(model_id, model_id)
 
 
-def build_entry(model_id: str, catalog: dict[str, dict[str, Any]], today: str) -> dict[str, Any]:
+def lookup_price(
+    model_id: str,
+    live: dict[str, dict[str, Any]],
+    fallback: dict[str, dict[str, Any]],
+) -> tuple[dict[str, Any] | None, str]:
     official = resolve_official_key(model_id)
-    hit = catalog.get(official) or catalog.get(model_id)
+    for key in (official, model_id):
+        hit = live.get(key)
+        if hit and hit.get("input_per_mtok") is not None and hit.get("output_per_mtok") is not None:
+            return hit, "official"
+    for key in (official, model_id):
+        hit = fallback.get(key)
+        if hit and hit.get("input_per_mtok") is not None and hit.get("output_per_mtok") is not None:
+            return hit, "official_fallback"
+    return None, "missing"
+
+
+def build_entry(
+    model_id: str,
+    live: dict[str, dict[str, Any]],
+    fallback: dict[str, dict[str, Any]],
+    today: str,
+    fallback_snapshot_at: str | None,
+) -> dict[str, Any]:
+    official = resolve_official_key(model_id)
+    hit, source_type = lookup_price(model_id, live, fallback)
     base = {
         "price_id": f"price_{model_id}_{today.replace('-', '')}",
         "model_id": model_id,
         "maps_to_official_model": official,
         "currency": "USD",
-        "verified_at": today,
+        "verified_at": today if source_type == "official" else (fallback_snapshot_at or today),
     }
-    if not hit or hit.get("input_per_mtok") is None or hit.get("output_per_mtok") is None:
+    if not hit or source_type == "missing":
         return {
             **base,
             "vendor": None,
@@ -435,24 +480,28 @@ def build_entry(model_id: str, catalog: dict[str, dict[str, Any]], today: str) -
             "source_type": "missing",
             "source_url": None,
             "missing_price": True,
-            "notes": "Official page fetch did not yield a list price; await user fill. Do not invent.",
+            "notes": "Live fetch and bundled official catalog both missed this model; await user fill. Do not invent.",
         }
+    notes = hit.get("notes") or "Official list price (access channel ignored for acquisition)."
+    if source_type == "official_fallback":
+        notes = (
+            f"Bundled official snapshot fallback"
+            f"{f' (snapshot {fallback_snapshot_at})' if fallback_snapshot_at else ''}; "
+            "live page did not yield a price. " + notes
+        )
     return {
         **base,
-        "vendor": hit["vendor"],
+        "vendor": hit.get("vendor"),
         "maps_to_official_model": hit.get("maps_to_official_model", official),
         "input_per_mtok": hit["input_per_mtok"],
         "output_per_mtok": hit["output_per_mtok"],
         "cache_read_per_mtok": hit.get("cache_read_per_mtok"),
         "cache_write_per_mtok": hit.get("cache_write_per_mtok"),
         "context_tier": hit.get("context_tier"),
-        "source_type": "official",
+        "source_type": source_type,
         "source_url": hit.get("source_url"),
         "missing_price": False,
-        "notes": hit.get(
-            "notes",
-            "Official list price (access channel ignored for acquisition).",
-        ),
+        "notes": notes,
     }
 
 
@@ -494,11 +543,11 @@ def merge_preserve_manual(existing: dict[str, Any] | None, fresh: list[dict[str,
         "version": 1,
         "currency": "USD",
         "update_policy": "daily",
-        "source_priority": ["official", "manual"],
+        "source_priority": ["official", "official_fallback", "manual"],
         "verified_batch_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "notes": "Official API list prices fetched by scripts/fetch-official-prices.py. Host/channel billing may differ.",
+        "notes": "Official API list prices: live fetch first, then bundled official_price_catalog.json fallback. Host/channel billing may differ.",
         "prices": merged,
-        "acquisition_policy": "official_only_then_user_override",
+        "acquisition_policy": "official_live_then_bundled_fallback_then_user_override",
     }
 
 
@@ -516,9 +565,10 @@ def main() -> int:
         print("no models to price", file=sys.stderr)
         return 2
 
-    catalog = load_catalog()
+    live = load_live_catalog()
+    fallback, fallback_snapshot_at = load_fallback_catalog()
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    prices = [build_entry(mid, catalog, today) for mid in model_ids]
+    prices = [build_entry(mid, live, fallback, today, fallback_snapshot_at) for mid in model_ids]
 
     existing = None
     if args.existing.is_file():
@@ -541,7 +591,14 @@ def main() -> int:
             )
 
     found = sum(1 for p in prices if not p.get("missing_price"))
-    print(f"# fetched official prices for {found}/{len(prices)} models; catalog_keys={len(catalog)}", file=sys.stderr)
+    live_hits = sum(1 for p in prices if p.get("source_type") == "official")
+    fallback_hits = sum(1 for p in prices if p.get("source_type") == "official_fallback")
+    print(
+        f"# priced {found}/{len(prices)} models "
+        f"(live={live_hits}, fallback={fallback_hits}, "
+        f"live_keys={len(live)}, fallback_keys={len(fallback)})",
+        file=sys.stderr,
+    )
     return 0 if found else 1
 
 

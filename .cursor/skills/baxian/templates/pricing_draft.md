@@ -7,7 +7,7 @@
 
 | 用户侧 model | 对齐官方模型 | 输入 | 输出 | 缓存读 | 缓存写 | 来源 | 官方页核实 | 备注 |
 | --- | --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-|  |  |  |  |  |  | official / missing / manual |  |  |
+|  |  |  |  |  |  | official / official_fallback / missing / manual |  |  |
 
 ## 你可以怎么做
 

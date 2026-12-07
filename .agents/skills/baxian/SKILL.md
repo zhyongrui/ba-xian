@@ -130,11 +130,12 @@ description: >-
 8. **价格入库（必须）**：阅读 `workflows/pricing.md` 与 `config/pricing.yaml`。
    - **自动获取只认官方标价**：不管模型是经 Cursor / Claude Code / Codex / 中转来的，都先按 `model_aliases` 对齐底层官方模型
    - **必须先跑** `scripts/fetch-official-prices.py`（读 `~/.baxian/models.json`，写草案）；禁止凭印象把有官网价的模型标成 missing
+   - 直播抓取优先；抓不到再用 `data/official_price_catalog.json` 官方价快照兜底（`official_fallback`），仍不是编造
    - 渠道名（`cc.nselab.net` / crs / Cursor 套餐）只描述调用通道，不参与自动定价
    - 展示草案（`templates/pricing_draft.md`）
    - **再让用户修改 / 添加 / 删除**（渠道价、套餐口径等 → `manual`）
    - 可点确认（`templates/pricing_confirm.md`）后写入 `~/.baxian/pricing.json`
-   - 脚本与官方页都没有的：标 `missing_price`，请用户补；**禁止八仙自己编 estimated 数字**
+   - 直播和快照都没有的：标 `missing_price`，请用户补；**禁止八仙自己编 estimated 数字**
    - **禁止**只存模型、价格表仍为空，或未经用户确认就当终价
 9. 若历史清单明显只有单一宿主模型、大量模型未实测，或 `pricing.json` 的 `prices` 为空/未确认，应建议重扫/补测/补价，不要默默沿用。
 

@@ -9,6 +9,10 @@ acquisition:
   # 填价前必须跑 scripts/fetch-official-prices.py；禁止只凭印象标 missing
   require_fetch_script: true
   reuse_existing_confirmed_prices: true
+  # 直播抓取优先；失败时用 data/official_price_catalog.json 官方价快照兜底（不是编造）
+  bundled_official_fallback: true
+  bundled_catalog: "data/official_price_catalog.json"
+  fallback_source_type: official_fallback
 
 user_override:
   enabled: true

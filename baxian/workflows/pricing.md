@@ -42,17 +42,19 @@ python3 "$(dirname-of-skill)/scripts/fetch-official-prices.py" \
 
 脚本会：
 
-- 拉取 OpenAI / Anthropic / xAI / Google / Moonshot / DeepSeek 官方价目
+- 先直播拉取 OpenAI / Anthropic / xAI / Google / Moonshot / DeepSeek 官方价目
+- 直播没有的模型，再用 skill 自带的 `data/official_price_catalog.json`（官方价快照）兜底，来源记为 `official_fallback`
 - 按别名对齐用户侧 model id
 - 复用已有 `pricing.json` 里用户手工改过的 `manual` 行
-- 输出草案；仍无价的才标 `missing`
+- 输出草案；直播和快照都没有的才标 `missing`
 
 规则：
 
 - 货币默认 USD
 - 标准档优先（不用 Batch / Fast / Ultrafast 覆盖标准价）
 - 宿主包装、中转、套餐**不参与自动定价**；最多在 notes 提醒「你的实际账单可能不同，确认前可改」
-- 脚本与官方页都找不到：`missing_price: true`，**不要编数字**
+- 兜底快照仍是官方标价存档，**不是**八仙自造 estimated
+- 直播与快照都找不到：`missing_price: true`，**不要编数字**
 - 若本地已有同 `model_id` 的官方价且未过期，草案可合并展示，但新增模型仍须跑脚本
 
 ### 3. 展示草案（`templates/pricing_draft.md`）

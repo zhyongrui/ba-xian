@@ -1,3 +1,8 @@
+# 八仙 v1.0.4
+
+- 增加预制官方价快照 `data/official_price_catalog.json`：直播抓取失败时作兜底，来源记为 `official_fallback`。
+- 仍禁止自造 estimated；快照只存曾核实过的官方标价。
+
 # 八仙 v1.0.3
 
 - 新增 `scripts/fetch-official-prices.py`：直接拉取 OpenAI / Anthropic / xAI / Google / Moonshot / DeepSeek 官方价目并填草案。
