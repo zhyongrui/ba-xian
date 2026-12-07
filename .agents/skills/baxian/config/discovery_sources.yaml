@@ -1,0 +1,53 @@
+# 机器级资源发现：不只扫当前宿主（如 Cursor），要扫用户本机其它 Agent 运行时
+discovery:
+  scope: machine_wide  # 不是 current_host_only
+  require_multi_runtime_scan: true
+  never_limit_to_current_host_models_only: true
+
+  # 常见本机 Agent / CLI（存在则扫描；不存在则跳过并标记 missing）
+  runtimes:
+    - id: cursor_session
+      kind: current_host
+      how:
+        - list_session_delegatable_agents
+        - list_session_models
+        - list_session_reasoning_levels
+    - id: claude_code
+      kind: cli
+      binaries: ["claude"]
+      config_paths: ["~/.claude/settings.json"]
+      how:
+        - which_binary
+        - read_settings_models
+        - try_cli_model_help
+        - note_env_ANTHROPIC_BASE_URL_presence_without_printing_secrets
+    - id: codex
+      kind: cli
+      binaries: ["codex"]
+      config_paths: ["~/.codex/config.toml"]
+      how:
+        - which_binary
+        - read_config_model_and_provider_names_only
+        - try_codex_models_or_cache
+    - id: grok_cli
+      kind: cli
+      binaries: ["grok", "agent"]
+      how:
+        - which_binary
+        - try_grok_models
+    - id: manual_baxian
+      kind: local_db
+      paths: ["~/.baxian/agents.json", "~/.baxian/models.json", "~/.baxian/combos.json"]
+
+  # 扫描时禁止做的事
+  safety:
+    - never_print_api_keys_or_tokens
+    - never_exfiltrate_auth_files
+    - redact_values_matching_key_token_secret_password
+
+  # 展示要求
+  presentation:
+    group_by_runtime: true
+    show_which_hosts_were_scanned: true
+    show_which_hosts_were_skipped: true
+    ask_user_to_add_unscanned_runtimes: true

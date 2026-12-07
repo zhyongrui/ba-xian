@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#e4ebf0">
+    <meta name="description" content="把八仙装进你的 AI Agent。先问用哪种模式：不差钱、过日子或讨生活，再确认要交付什么，然后按 Agent、模型和推理强度派活。">
+    <title>八仙 · 替你派活</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css?v=dispatch-desk-2">
+  </head>
+  <body data-origin="__SITE_ORIGIN__">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="八仙首页">
+        <span class="seal" aria-hidden="true">八<br>仙</span>
+        <span>八仙</span>
+      </a>
+      <span class="brand-slogan">各显神通，按需调度。</span>
+      <a class="repo-link" href="__GITHUB__" target="_blank" rel="noreferrer">项目仓库 <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main>
+      <section class="install-section" aria-labelledby="page-title">
+        <div class="hero-top-grid">
+          <div class="hero-intro">
+            <div class="eyebrow">多 Agent 调度 skill · 八仙</div>
+            <h1 id="page-title">八仙，<span>替你派活。</span></h1>
+            <p class="intro">八仙装在主入口 Agent 上。它不亲自包办所有事：先问你用哪种模式，不差钱、过日子，还是讨生活，再和你对齐要交付什么，然后在本机的 Agent、模型和推理强度里挑组合去完成。把下面这句话发给你的 Agent，就能开始安装。</p>
+          </div>
+          <aside class="hero-aside">
+            <ul class="tickets" aria-label="三种调度模式">
+              <li class="ticket ticket-best">
+                <p class="ticket-kicker">质量优先</p>
+                <p class="ticket-name">不差钱</p>
+                <p class="ticket-note">要最好的结果。门槛 90。</p>
+              </li>
+              <li class="ticket ticket-better">
+                <p class="ticket-kicker">性价比</p>
+                <p class="ticket-name">过日子</p>
+                <p class="ticket-note">达标之后，选更省的。门槛 80。</p>
+                <span class="stamp" aria-hidden="true">默认</span>
+              </li>
+              <li class="ticket ticket-good">
+                <p class="ticket-kicker">够用就行</p>
+                <p class="ticket-name">讨生活</p>
+                <p class="ticket-note">先求合格，再压成本。门槛 60。</p>
+              </li>
+            </ul>
+            <aside class="wechat-card" aria-labelledby="wechat-title">
+              <h2 id="wechat-title">微信联系开发者</h2>
+              <img src="/assets/developer-wechat.png" width="428" height="422" alt="Arie 的微信二维码">
+              <p>扫码添加 Arie，请备注「八仙」</p>
+            </aside>
+          </aside>
+        </div>
+
+        <div class="hero-action-grid">
+          <div class="install-column">
+            <div id="downloads-stat" class="downloads-stat" aria-live="polite" aria-label="八仙 skill 获取次数" hidden>
+              <span class="downloads-stat-label">已经有人获取</span>
+              <strong id="download-count" class="downloads-stat-value" title="成功获取次数；重复获取会重复计数"></strong>
+              <span class="downloads-stat-suffix">次</span>
+            </div>
+            <p class="skill-version">当前最新版 <span id="skill-version">加载中</span></p>
+
+            <div class="prompt-label-row">
+              <label for="install-prompt">安装八仙 skill</label>
+              <span class="prompt-hint">复制后发给你的 Agent</span>
+            </div>
+            <div class="prompt-box">
+              <textarea id="install-prompt" readonly spellcheck="false" aria-label="八仙 skill 安装提示词">请按照 __SITE_ORIGIN__/install.json 中的说明，为当前 Agent 安装八仙 skill，并告诉我如何调用。</textarea>
+              <div class="prompt-actions">
+                <div class="prompt-resource">
+                  <a class="file-link" href="/skill/SKILL.md" target="_blank" rel="noreferrer">查看八仙 skill 文件 <span aria-hidden="true">↗</span></a>
+                </div>
+                <button id="copy-button" class="copy-button" type="button">
+                  <svg class="copy-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="6" width="9" height="11" rx="1.5"></rect><path d="M13 6V4.5A1.5 1.5 0 0 0 11.5 3h-7A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H7"></path></svg>
+                  <span id="copy-label">复制提示词</span>
+                </button>
+              </div>
+            </div>
+            <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+            <div class="next-step">
+              <span class="next-number">01</span>
+              <p><strong>安装并加载后</strong><br>对 Agent 说「用八仙来调度」。它会先让你选模式，再确认这次要交付什么。</p>
+            </div>
+          </div>
+
+          <section class="contribute-section" aria-labelledby="contribute-title">
+            <div class="section-heading">
+              <span class="section-kicker">参与项目</span>
+              <h2 id="contribute-title">想一起完善八仙？</h2>
+              <p>把这句话发给你的 AI Agent，它会先阅读贡献指南，了解项目的协作流程。</p>
+            </div>
+            <div class="contribute-prompt">
+              <code id="contribute-prompt">请先阅读 __GITHUB__ 的 CONTRIBUTING.md</code>
+              <button id="contribute-copy" class="copy-button" type="button" aria-label="复制贡献提示词">
+                <svg class="copy-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="6" width="9" height="11" rx="1.5"></rect><path d="M13 6V4.5A1.5 1.5 0 0 0 11.5 3h-7A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H7"></path></svg>
+                <span id="contribute-copy-label">复制提示词</span>
+              </button>
+            </div>
+            <p id="contribute-copy-status" class="copy-status" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+      </section>
+
+      <section class="how-section" aria-labelledby="how-title">
+        <div class="section-heading">
+          <span class="section-kicker">开始之后</span>
+          <h2 id="how-title">先问什么模式，再决定谁来做</h2>
+        </div>
+        <ol class="steps-list">
+          <li><span class="step-index">1</span><div><h3>选一种模式</h3><p>不差钱、过日子或讨生活。不选就按过日子。</p></div></li>
+          <li><span class="step-index">2</span><div><h3>确认要交付什么</h3><p>目标、验收标准和约束对齐之后，才开始派活。</p></div></li>
+          <li><span class="step-index">3</span><div><h3>比较，或直接派给熟手</h3><p>还没把握时，让几个组合做同一题；有把握就按模式直接派。</p></div></li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>八仙 · 辨才而用</span>
+      <a href="__GITHUB__" target="_blank" rel="noreferrer">查看项目 <span aria-hidden="true">↗</span></a>
+    </footer>
+    <script>
+      const configuredOrigin = document.body.dataset.origin;
+      const prompt = document.querySelector("#install-prompt");
+      if (location.protocol.startsWith("http") && location.origin !== configuredOrigin) {
+        prompt.value = prompt.value.split(configuredOrigin).join(location.origin);
+      }
+      const button = document.querySelector("#copy-button");
+      const label = document.querySelector("#copy-label");
+      const status = document.querySelector("#copy-status");
+      const contributeCopy = document.querySelector("#contribute-copy");
+      const contributePrompt = document.querySelector("#contribute-prompt");
+      const contributeCopyLabel = document.querySelector("#contribute-copy-label");
+      const contributeCopyStatus = document.querySelector("#contribute-copy-status");
+      const downloadCount = document.querySelector("#download-count");
+      const version = document.querySelector("#skill-version");
+      fetch("/api/download-count", { cache: "no-store" })
+        .then((response) => response.ok ? response.json() : Promise.reject())
+        .then(({ count }) => {
+          downloadCount.textContent = new Intl.NumberFormat("zh-CN").format(count);
+          document.querySelector("#downloads-stat").hidden = false;
+        })
+        .catch(() => {});
+      fetch("/skill/version.json", { cache: "no-store" })
+        .then((response) => response.ok ? response.json() : Promise.reject())
+        .then(({ version: latest }) => { version.textContent = `v${latest}`; })
+        .catch(() => { version.textContent = "暂不可用"; });
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(prompt.value);
+          label.textContent = "已复制";
+          status.textContent = "提示词已复制，可以粘贴给你的 Agent。";
+        } catch {
+          prompt.focus();
+          prompt.select();
+          status.textContent = "浏览器未允许剪贴板访问。已选中提示词，请手动复制。";
+        }
+        window.setTimeout(() => { label.textContent = "复制提示词"; }, 2200);
+      });
+      contributeCopy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(contributePrompt.textContent);
+          contributeCopyLabel.textContent = "已复制";
+          contributeCopyStatus.textContent = "提示词已复制，可以粘贴给你的 Agent。";
+        } catch {
+          const selection = window.getSelection();
+          const range = document.createRange();
+          range.selectNodeContents(contributePrompt);
+          selection.removeAllRanges();
+          selection.addRange(range);
+          contributeCopyStatus.textContent = "浏览器未允许剪贴板访问。已选中提示词，请手动复制。";
+        }
+        window.setTimeout(() => { contributeCopyLabel.textContent = "复制提示词"; }, 2200);
+      });
+    </script>
+  </body>
+</html>

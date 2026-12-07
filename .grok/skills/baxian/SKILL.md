@@ -33,6 +33,7 @@ description: >-
 8. 单次高分只算潜力，多样本才算擅长；一次胜负不能定终身。
 9. 资源清单（Agent / 模型 / 推理强度）未与用户确认前，不得开始任务调度或同题竞争。
 10. 有外部唯一副作用、强鉴权绑定或不可逆操作的任务，禁止同题多 Combo 探索；必须单路执行。
+11. 资源发现必须是机器级多运行时扫描，禁止只扫当前宿主（例如只列 Cursor 模型而忽略 Claude Code / Codex / Grok 等）。
 
 ## 持久化位置
 
@@ -94,23 +95,29 @@ description: >-
 
 会影响结果的歧义必须提问；不影响结果的小细节可写明合理默认。
 
-### 3. 发现可用执行单元（先探索清单，再让用户改，最后确认）
+### 3. 发现可用执行单元（机器级多运行时；先探索，再改，再确认）
 
-阅读 `workflows/discover.md`。
+阅读 `workflows/discover.md`、`config/discovery_sources.yaml`。
 
 在还不确定「有哪些 Agent / 模型 / 推理强度」时，**必须先做资源清单流程**；未最终确认前不得调度。
 
-1. **探索**：自动发现宿主可调用的 Agent、模型、推理强度；合并 `~/.baxian/` 已有登记；标清 `known` / `inferred` / `unknown`。
-2. **展示草案**：用 `templates/inventory_draft.md` 把 Agents、Models、Reasoning、建议 Combos 摊开给用户看。
-3. **允许修改**：用户可增加 / 删除 / 修改任一项，也可裁剪建议 Combo；改完更新草案再展示。
-4. **最终确认（可点单选）**：调用宿主提问工具（规则同模式选择），选项见 `templates/inventory_confirm.md`：
-   - `confirm`：确认资源清单，可以据此调度
-   - `revise`：还要改清单
-5. **入库**：仅确认后写入 `~/.baxian/agents.json`、`models.json`、`combos.json`。
-6. 宿主无法自动枚举时：说明限制，改为纯手动建档，仍然走「展示 → 修改 → 确认」。
-7. 若本地已有**最近确认过**且用户未要求重扫的清单，可先复用并询问是否需要重新探索；用户要重扫则完整再走一遍。
+**禁止只扫当前宿主。** 装在 Cursor 时也不能只列 Cursor 模型；必须同时扫描本机其它 Agent。
 
-注意：本步是「环境里有什么资源」；后面的同题竞争才是「谁更擅长这个任务」。两步不要混。
+1. **多运行时探索**（必要）：
+   - 当前宿主：可委派 Agent、会话模型、推理强度
+   - 本机其它运行时：至少尝试 `claude`（Claude Code）、`codex`、`grok`/`agent`，以及用户提到的其它 CLI
+   - 读各自配置/模型缓存中的模型与默认推理档（**禁止打印密钥**）
+   - 合并 `~/.baxian/` 已有登记
+   - 优先执行本 Skill 的 `scripts/scan-inventory.sh`（若可读）做粗扫
+   - 标清 `runtime` + `known` / `inferred` / `unknown`
+2. **展示草案**：用 `templates/inventory_draft.md`，**按运行时分组**列出 Agents、Models、Reasoning、建议 Combos；写明扫了谁、谁缺失。
+3. **追问遗漏**：若结果几乎只有当前宿主，必须警告「清单不完整」，问用户还剩哪些 Agent/模型入口。
+4. **允许修改**：用户可对任意运行时下的项增删改，并裁剪 Combo。
+5. **最终确认（可点单选）**：见 `templates/inventory_confirm.md`。
+6. **入库**：确认后写入 `~/.baxian/agents.json`、`models.json`、`combos.json`（Combo 必须带调用通道/runtime）。
+7. 若历史清单明显只有单一宿主模型，应建议重扫，不要默默沿用。
+
+注意：本步是「机器上有哪些枪、从哪条通道开火」；后面的同题竞争才是「谁更擅长这个任务」。
 
 ### 4. 调度决策：先过可探索性闸门，再探索或单路路由
 
