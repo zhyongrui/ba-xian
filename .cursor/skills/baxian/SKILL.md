@@ -44,7 +44,7 @@ description: >-
 10. 有外部唯一副作用、强鉴权绑定或不可逆操作的任务，禁止同题多 Combo 探索；必须单路执行。
 11. 资源发现必须是机器级多运行时扫描，禁止只扫当前宿主（例如只列 Cursor 模型而忽略 Claude Code / Codex / Grok 等）。
 12. 模型清单在确认前必须做连通性探测；未实测不得标为可用 `known`。
-13. 价格：八仙**自动获取的唯一方式是官方标价**（与用户怎么接入无关，先映射底层官方模型再填）；填完必须给用户改，再确认入库。禁止自造 estimated 价；查不到就标 missing 请用户补。
+13. 价格：八仙**自动获取的唯一方式是官方标价**（与用户怎么接入无关，先映射底层官方模型再填）；填价前必须跑 `scripts/fetch-official-prices.py`。填完必须给用户改，再确认入库。禁止自造 estimated 价；查不到就标 missing 请用户补。
 
 ## 持久化位置
 
@@ -128,11 +128,13 @@ description: >-
 6. **最终确认（可点单选）**：见 `templates/inventory_confirm.md`。
 7. **入库**：确认后写入 `~/.baxian/agents.json`、`models.json`、`combos.json`（Combo 必须带调用通道/runtime；默认建议从已测通模型生成）。
 8. **价格入库（必须）**：阅读 `workflows/pricing.md` 与 `config/pricing.yaml`。
-   - **自动获取只认官方标价**：不管模型是经 Cursor / Claude Code / Codex / 中转来的，都先对齐底层官方模型，再从厂商定价页填初值
+   - **自动获取只认官方标价**：不管模型是经 Cursor / Claude Code / Codex / 中转来的，都先按 `model_aliases` 对齐底层官方模型
+   - **必须先跑** `scripts/fetch-official-prices.py`（读 `~/.baxian/models.json`，写草案）；禁止凭印象把有官网价的模型标成 missing
+   - 渠道名（`cc.nselab.net` / crs / Cursor 套餐）只描述调用通道，不参与自动定价
    - 展示草案（`templates/pricing_draft.md`）
    - **再让用户修改 / 添加 / 删除**（渠道价、套餐口径等 → `manual`）
    - 可点确认（`templates/pricing_confirm.md`）后写入 `~/.baxian/pricing.json`
-   - 官方页没有的：标 `missing_price`，请用户补；**禁止八仙自己编 estimated 数字**
+   - 脚本与官方页都没有的：标 `missing_price`，请用户补；**禁止八仙自己编 estimated 数字**
    - **禁止**只存模型、价格表仍为空，或未经用户确认就当终价
 9. 若历史清单明显只有单一宿主模型、大量模型未实测，或 `pricing.json` 的 `prices` 为空/未确认，应建议重扫/补测/补价，不要默默沿用。
 

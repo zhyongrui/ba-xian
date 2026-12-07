@@ -6,6 +6,7 @@
 2. **不管用户实际怎么用上这个模型**（Cursor 套餐、Claude Code 网关、Codex 中转、本地代理……），先按对应**底层官方模型**的公开标价填草案。
 3. **获取完成后再给用户改**：用户可改成渠道价、套餐口径或删掉；改完再确认入库。
 4. **禁止**八仙自己编造 `estimated` 数字冒充有价；查不到官方价就标 `missing_price`，请用户补。
+5. **禁止凭印象标 missing。** 填价前必须跑 `scripts/fetch-official-prices.py`（或等价地打开同一批官方页并按同样映射解析）。
 
 访问通道 ≠ 计价口径的获取来源。通道只影响「怎么调用」；自动填价只认官方页。
 
@@ -22,25 +23,37 @@
 
 对 `models.json` 里每个可用模型：
 
-1. 记下用户侧 `model_id`（如 `cursor-grok-4.6`、网关别名）
-2. 解析 `maps_to_official_model` / 厂商真实 ID（如 `grok-4.6`、`claude-sonnet-5-5`、`gpt-6.2-sol`）
-3. 解析不出：向用户确认「应对齐哪家官方哪款模型」；在用户确认前不要瞎填价
+1. 记下用户侧 `model_id`（如 `cursor-grok-4.6`、网关别名 `k3.1-pro`）
+2. 按 `config/pricing.yaml` 的 `model_aliases` 解析官方键（如 `kimi-k3.1-pro`、`deepseek-flash`、`gpt-6.2-sol`）
+3. **忽略** vendor 字段里的渠道名（`cc.nselab.net`、`crs`、Cursor 套餐等）——它们不参与自动定价
+4. 解析不出：向用户确认「应对齐哪家官方哪款模型」；在用户确认前不要瞎填价
 
-### 2. 只从官方页获取标价
+### 2. 用脚本从官方页获取标价（必须）
 
-阅读 `config/pricing.yaml` 中的官方来源，打开对应厂商定价页，写入草案：
+优先执行本 Skill 脚本：
 
-- `input_per_mtok` / `output_per_mtok`
-- 缓存读写（若官方有）
-- `source_type: official`
-- `source_url` + `verified_at`
+```bash
+python3 "$(dirname-of-skill)/scripts/fetch-official-prices.py" \
+  --models-json "$HOME/.baxian/models.json" \
+  --existing "$HOME/.baxian/pricing.json" \
+  --out /tmp/baxian-pricing-draft.json \
+  --table
+```
+
+脚本会：
+
+- 拉取 OpenAI / Anthropic / xAI / Google / Moonshot / DeepSeek 官方价目
+- 按别名对齐用户侧 model id
+- 复用已有 `pricing.json` 里用户手工改过的 `manual` 行
+- 输出草案；仍无价的才标 `missing`
 
 规则：
 
 - 货币默认 USD
-- 标准档优先；长上下文等特殊档写在 `notes` / `context_tier`
+- 标准档优先（不用 Batch / Fast / Ultrafast 覆盖标准价）
 - 宿主包装、中转、套餐**不参与自动定价**；最多在 notes 提醒「你的实际账单可能不同，确认前可改」
-- 官方页找不到该模型：`missing_price: true`，`source_type` 不要写成 official，**不要编数字**
+- 脚本与官方页都找不到：`missing_price: true`，**不要编数字**
+- 若本地已有同 `model_id` 的官方价且未过期，草案可合并展示，但新增模型仍须跑脚本
 
 ### 3. 展示草案（`templates/pricing_draft.md`）
 
@@ -89,7 +102,9 @@ notes: "官方标价初值；实际接入方式不影响自动填价"
 
 ## 自检
 
+- [ ] 已跑 `fetch-official-prices.py`（或等价官方页抓取）
 - [ ] 每个可用模型都尝试过官方映射与查价
 - [ ] 自动写入的数字均可追溯到 `source_url`
 - [ ] 没有八仙自造的假 estimated 价
+- [ ] 没有把渠道别名误当成「查不到官方价」的理由
 - [ ] 用户已看过草案并完成确认（或明确授权沿用）

@@ -111,8 +111,10 @@
 - `scanned_runtimes`
 - `skipped_runtimes`
 - `probe_summary`（通/不通数量）
-- **按 `workflows/pricing.md` 更新 `pricing.json`（官方价优先）**
-- 自检：有可用模型时 `prices` 不得为空；缺价模型必须标出并告知用户
+- **立刻进入价格流程**（`workflows/pricing.md`）：对**本次清单里的用户模型**跑
+  `scripts/fetch-official-prices.py --models-json ~/.baxian/models.json`，
+  把抓到的官方价做成草案给用户改/确认。不要用手填或凭记忆标价。
+- 自检：有可用模型时，必须先跑抓价脚本再出草案；脚本后仍缺价的模型标 `missing` 并告知用户
 - 自检：确认前应完成探测；若大量未测，须说明原因（限流/无接口）并征得用户同意
 
 ### 6. 何时重扫

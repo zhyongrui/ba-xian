@@ -1,3 +1,9 @@
+# 八仙 v1.0.3
+
+- 新增 `scripts/fetch-official-prices.py`：直接拉取 OpenAI / Anthropic / xAI / Google / Moonshot / DeepSeek 官方价目并填草案。
+- 价格流程强制先跑抓价脚本；渠道别名（网关 / Cursor）先映射到底层官方模型，禁止凭印象标 missing。
+- `config/pricing.yaml` 补上 Moonshot、DeepSeek 官方来源与常用别名表。
+
 # 八仙 v1.0.2
 
 - 资源发现时对候选模型做连通性探测：只扫名字不够，要通过极简请求才标为可用。

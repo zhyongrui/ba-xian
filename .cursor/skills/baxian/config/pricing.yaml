@@ -6,6 +6,9 @@ acquisition:
   ignore_access_channel_for_acquisition: true
   do_not_invent_estimated_prices: true
   # 查不到官方价 → missing_price，请用户手工补，不要瞎编数字
+  # 填价前必须跑 scripts/fetch-official-prices.py；禁止只凭印象标 missing
+  require_fetch_script: true
+  reuse_existing_confirmed_prices: true
 
 user_override:
   enabled: true
@@ -16,8 +19,35 @@ user_override:
 currency_default: USD
 update_policy: daily
 
+# 官方定价页（Agent 可读；脚本优先用 fetch_url）
 official_sources:
-  openai: "https://developers.openai.com/api/docs/pricing"
-  anthropic: "https://platform.claude.com/docs/en/about-claude/pricing"
-  xai: "https://docs.grok.com/developers/pricing"
-  google: "https://ai.google.dev/gemini-api/docs/pricing"
+  openai:
+    url: "https://developers.openai.com/api/docs/pricing"
+    fetch_url: "https://developers.openai.com/api/docs/pricing.md"
+  anthropic:
+    url: "https://platform.claude.com/docs/en/about-claude/pricing"
+    fetch_url: "https://platform.claude.com/docs/en/about-claude/pricing.md"
+  xai:
+    url: "https://docs.grok.com/developers/pricing"
+    fetch_url: "https://docs.grok.com/developers/pricing.md"
+  google:
+    url: "https://aistudio.google.com/docs/pricing"
+    fetch_url: "https://aistudio.google.com/docs/pricing"
+  moonshot:
+    url: "https://platform.kimi.ai/docs/pricing/chat"
+    fetch_url: "https://platform.kimi.ai/"
+  deepseek:
+    url: "https://api-docs.deepseek.com/quick_start/pricing"
+    fetch_url: "https://api-docs.deepseek.com/quick_start/pricing.md"
+
+# 用户侧 / 网关别名 → 官方价目里的模型键（忽略接入通道）
+model_aliases:
+  cursor-grok-4.6: grok-4.6
+  k3.1-pro: kimi-k3.1-pro
+  k3: kimi-k3
+  k3-256k: kimi-k3
+  deepseek-v4.1-flash: deepseek-flash
+  deepseek-v4-flash: deepseek-flash
+  claude-sonnet-5-5: Claude Sonnet 5.5
+  claude-opus-5-5: Claude Opus 5.5
+  claude-fable-5-2: Claude Fable 5.2

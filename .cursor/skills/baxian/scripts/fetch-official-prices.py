@@ -1,0 +1,549 @@
+#!/usr/bin/env python3
+"""Fetch official API list prices for inventory models. Never invents numbers."""
+
+from __future__ import annotations
+
+import argparse
+import html as html_lib
+import json
+import re
+import sys
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+SKILL_DIR = Path(__file__).resolve().parent.parent
+UA = "Baxian-PriceBot/1 (+https://baxian.zhiwu.net.cn)"
+TIMEOUT = 25
+
+SOURCES = {
+    "openai": {
+        "vendor": "OpenAI",
+        "url": "https://developers.openai.com/api/docs/pricing",
+        "fetch_url": "https://developers.openai.com/api/docs/pricing.md",
+    },
+    "anthropic": {
+        "vendor": "Anthropic",
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fetch_url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+    },
+    "xai": {
+        "vendor": "xAI",
+        "url": "https://docs.grok.com/developers/pricing",
+        "fetch_url": "https://docs.grok.com/developers/pricing.md",
+    },
+    "google": {
+        "vendor": "Google",
+        "url": "https://aistudio.google.com/docs/pricing",
+        "fetch_url": "https://aistudio.google.com/docs/pricing",
+    },
+    "moonshot": {
+        "vendor": "Moonshot",
+        "url": "https://platform.kimi.ai/docs/pricing/chat",
+        "fetch_url": "https://platform.kimi.ai/",
+    },
+    "deepseek": {
+        "vendor": "DeepSeek",
+        "url": "https://api-docs.deepseek.com/quick_start/pricing",
+        "fetch_url": "https://api-docs.deepseek.com/quick_start/pricing.md",
+    },
+}
+
+# user / gateway id -> official key used on vendor pages
+ALIASES = {
+    "cursor-grok-4.6": "grok-4.6",
+    "k3.1-pro": "kimi-k3.1-pro",
+    "k3": "kimi-k3",
+    "k3-256k": "kimi-k3",
+    "deepseek-v4.1-flash": "deepseek-flash",
+    "deepseek-v4-flash": "deepseek-flash",
+    "claude-sonnet-5-5": "Claude Sonnet 5.5",
+    "claude-opus-5-5": "Claude Opus 5.5",
+    "claude-fable-5-2": "Claude Fable 5.2",
+}
+
+ANTHROPIC_ID = {
+    "Claude Fable 5.2": "claude-fable-5-2",
+    "Claude Opus 5.5": "claude-opus-5-5",
+    "Claude Sonnet 5.5": "claude-sonnet-5-5",
+    "Claude Sonnet 5": "claude-sonnet-5",
+    "Claude Haiku 5.5": "claude-haiku-5-5",
+}
+
+
+def fetch(url: str) -> str:
+    request = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/*,application/json"})
+    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        return response.read().decode("utf-8", "ignore")
+
+
+def money(cell: str) -> float | None:
+    cell = cell.strip()
+    if not cell or cell in {"-", "—", "N/A", "n/a"}:
+        return None
+    match = re.search(r"\$?\s*([0-9]+(?:\.[0-9]+)?)", cell.replace(",", ""))
+    return float(match.group(1)) if match else None
+
+
+def parse_md_tables(text: str) -> list[list[str]]:
+    tables: list[list[str]] = []
+    rows: list[list[str]] = []
+    for line in text.splitlines():
+        if line.strip().startswith("|"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if all(re.fullmatch(r":?-{3,}:?", c.replace(" ", "")) for c in cells):
+                continue
+            rows.append(cells)
+        elif rows:
+            tables.append(rows)
+            rows = []
+    if rows:
+        tables.append(rows)
+    return tables
+
+
+def index_openai(text: str) -> dict[str, dict[str, Any]]:
+    """Use Standard tier only. Batch/Fast/Ultrafast tables come later and must not overwrite."""
+    out: dict[str, dict[str, Any]] = {}
+    # Cut before non-standard processing tiers when headings exist.
+    cut = len(text)
+    for marker in ("### Batch pricing data", "\nBatch\n", "### Fast pricing data", "### Ultrafast"):
+        idx = text.find(marker)
+        if idx != -1:
+            cut = min(cut, idx)
+    standard = text[:cut]
+    for table in parse_md_tables(standard):
+        if not table:
+            continue
+        header = [h.lower() for h in table[0]]
+        if "model" not in header:
+            continue
+        if "short context input" in header and "short context output" in header:
+            i_in = header.index("short context input")
+            i_out = header.index("short context output")
+            i_cache = header.index("short context cached input") if "short context cached input" in header else None
+            i_write = header.index("short context 30m write") if "short context 30m write" in header else None
+            for row in table[1:]:
+                if len(row) <= max(i_in, i_out):
+                    continue
+                model = row[0].split("(")[0].split()[0].strip("`")
+                if not (model.startswith("gpt-") or model.startswith("o")):
+                    continue
+                if model in out:
+                    continue
+                out[model] = {
+                    "maps_to_official_model": model,
+                    "vendor": "OpenAI",
+                    "input_per_mtok": money(row[i_in]),
+                    "output_per_mtok": money(row[i_out]),
+                    "cache_read_per_mtok": money(row[i_cache]) if i_cache is not None and i_cache < len(row) else None,
+                    "cache_write_per_mtok": money(row[i_write]) if i_write is not None and i_write < len(row) else None,
+                    "context_tier": "standard_short",
+                    "source_url": SOURCES["openai"]["url"],
+                }
+        elif "input" in header and "output" in header and "short context input" not in header:
+            i_in = next(i for i, h in enumerate(header) if h == "input" or h.startswith("input "))
+            i_out = next(i for i, h in enumerate(header) if h == "output" or h.startswith("output "))
+            i_cache = next((i for i, h in enumerate(header) if "cached" in h), None)
+            for row in table[1:]:
+                if len(row) <= max(i_in, i_out):
+                    continue
+                model = row[0].split("(")[0].split()[0].strip("`")
+                if model in out:
+                    continue
+                if not (model.startswith("gpt-") or model.startswith("o")):
+                    continue
+                out[model] = {
+                    "maps_to_official_model": model,
+                    "vendor": "OpenAI",
+                    "input_per_mtok": money(row[i_in]),
+                    "output_per_mtok": money(row[i_out]),
+                    "cache_read_per_mtok": money(row[i_cache]) if i_cache is not None and i_cache < len(row) else None,
+                    "cache_write_per_mtok": None,
+                    "context_tier": "standard",
+                    "source_url": SOURCES["openai"]["url"],
+                }
+    return out
+
+
+def index_anthropic(text: str) -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
+    for table in parse_md_tables(text):
+        if not table:
+            continue
+        header = [h.lower() for h in table[0]]
+        if "model" not in header or "base input tokens" not in header:
+            continue
+        i_in = header.index("base input tokens")
+        i_out = header.index("output tokens")
+        i_cache = header.index("cache hits and refreshes") if "cache hits and refreshes" in header else None
+        i_write = header.index("5m cache writes") if "5m cache writes" in header else None
+        for row in table[1:]:
+            name = re.sub(r"<[^>]+>", "", row[0]).split("(")[0].strip()
+            if not name.startswith("Claude "):
+                continue
+            model_id = ANTHROPIC_ID.get(name) or re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+            out[name] = {
+                "maps_to_official_model": name,
+                "vendor": "Anthropic",
+                "input_per_mtok": money(row[i_in]),
+                "output_per_mtok": money(row[i_out]),
+                "cache_read_per_mtok": money(row[i_cache]) if i_cache is not None else None,
+                "cache_write_per_mtok": money(row[i_write]) if i_write is not None else None,
+                "context_tier": "standard",
+                "source_url": SOURCES["anthropic"]["url"],
+            }
+            out[model_id] = out[name]
+    return out
+
+
+def index_xai(text: str) -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
+    for table in parse_md_tables(text):
+        if not table:
+            continue
+        header = [h.lower() for h in table[0]]
+        if "model" not in header:
+            continue
+        if "input / 1m tokens" not in header or "output / 1m tokens" not in header:
+            continue
+        i_in = header.index("input / 1m tokens")
+        i_out = header.index("output / 1m tokens")
+        i_cache = header.index("cached input / 1m tokens") if "cached input / 1m tokens" in header else None
+        for row in table[1:]:
+            raw = row[0]
+            # Prefer the <200k / standard tier row
+            if "≥" in raw or ">=" in raw:
+                continue
+            model = raw.split()[0].strip("`")
+            if not model.startswith("grok-"):
+                continue
+            out[model] = {
+                "maps_to_official_model": model,
+                "vendor": "xAI",
+                "input_per_mtok": money(row[i_in]),
+                "output_per_mtok": money(row[i_out]),
+                "cache_read_per_mtok": money(row[i_cache]) if i_cache is not None else None,
+                "cache_write_per_mtok": None,
+                "context_tier": "standard_lt_200k",
+                "source_url": SOURCES["xai"]["url"],
+            }
+    return out
+
+
+def index_deepseek(text: str) -> dict[str, dict[str, Any]]:
+    # Transposed markdown table: first column is metric, later columns are models.
+    rows = []
+    for table in parse_md_tables(text):
+        if table and any("deepseek" in c.lower() for c in table[0]):
+            rows = table
+            break
+    if not rows:
+        return {}
+    header = rows[0]
+    out: dict[str, dict[str, Any]] = {}
+    for col, label in enumerate(header):
+        if col == 0:
+            continue
+        key = label.strip().lower()
+        key = re.sub(r"\(.*?\)", "", key).strip()
+        if "flash" in key:
+            official = "deepseek-flash"
+        elif "pro" in key:
+            official = "deepseek-v4-pro"
+        else:
+            continue
+        metrics: dict[str, str] = {}
+        for row in rows[1:]:
+            if len(row) <= col:
+                continue
+            metric = " ".join(row[:3]).lower() if len(row) > 3 else row[0].lower()
+            # DeepSeek table repeats MODEL/metric labels across first three cols
+            left = [c.strip() for c in row[:-2]] if len(row) >= 4 else [row[0]]
+            metric = " / ".join(left).lower()
+            metrics[metric] = row[col]
+        # Prefer PEAK cache-miss input / peak output
+        inp = None
+        outp = None
+        cache = None
+        for metric, value in metrics.items():
+            if "cache miss" in metric and "peak" in metric and "input" in metric:
+                inp = money(value)
+            elif "output" in metric and "peak" in metric:
+                outp = money(value)
+            elif "cache hit" in metric and "peak" in metric and "input" in metric:
+                cache = money(value)
+        if inp is None or outp is None:
+            # fallback scan
+            for metric, value in metrics.items():
+                if inp is None and "cache miss" in metric and "input" in metric:
+                    inp = money(value)
+                if outp is None and "output" in metric and "off-peak" not in metric:
+                    outp = money(value)
+        out[official] = {
+            "maps_to_official_model": official,
+            "vendor": "DeepSeek",
+            "input_per_mtok": inp,
+            "output_per_mtok": outp,
+            "cache_read_per_mtok": cache,
+            "cache_write_per_mtok": None,
+            "context_tier": "peak",
+            "source_url": SOURCES["deepseek"]["url"],
+            "notes": "Official peak rates; off-peak is half. Use model id deepseek-flash on DeepSeek API.",
+        }
+        if official == "deepseek-flash":
+            out["deepseek-v4.1-flash"] = out[official]
+    return out
+
+
+def index_moonshot(html: str) -> dict[str, dict[str, Any]]:
+    plain = re.sub(r"<script[\s\S]*?</script>", " ", html, flags=re.I)
+    plain = re.sub(r"<style[\s\S]*?</style>", " ", plain, flags=re.I)
+    plain = html_lib.unescape(re.sub(r"<[^>]+>", "\n", plain))
+    lines = [re.sub(r"\s+", " ", line).strip() for line in plain.splitlines()]
+    lines = [line for line in lines if line]
+    out: dict[str, dict[str, Any]] = {}
+
+    def grab(start_idx: int) -> dict[str, float | None]:
+        blob = "\n".join(lines[start_idx : start_idx + 20])
+        def after(label: str) -> float | None:
+            m = re.search(rf"{label}\s*\n?\s*\$([0-9.]+)\s*/\s*MTok", blob, re.I)
+            return float(m.group(1)) if m else None
+        return {
+            "input_per_mtok": after("Input"),
+            "output_per_mtok": after("Output"),
+            "cache_write_per_mtok": after("Cache Write"),
+            "cache_read_per_mtok": after("Cache Hit"),
+        }
+
+    for i, line in enumerate(lines):
+        if line in {"K3.1 Pro", "Kimi K3.1 Pro"} or line == "K3.1 Pro Highspeed":
+            rates = grab(i)
+            if line.endswith("Highspeed"):
+                key = "kimi-k3.1-pro-highspeed"
+                name = "Kimi K3.1 Pro Highspeed"
+            else:
+                key = "kimi-k3.1-pro"
+                name = "Kimi K3.1 Pro"
+            if rates["input_per_mtok"] is None:
+                continue
+            out[key] = {
+                "maps_to_official_model": name,
+                "vendor": "Moonshot",
+                "input_per_mtok": rates["input_per_mtok"],
+                "output_per_mtok": rates["output_per_mtok"],
+                "cache_read_per_mtok": rates["cache_read_per_mtok"],
+                "cache_write_per_mtok": rates["cache_write_per_mtok"],
+                "context_tier": "standard",
+                "source_url": SOURCES["moonshot"]["url"],
+            }
+        if re.fullmatch(r"K3", line) or line == "Kimi K3":
+            rates = grab(i)
+            if rates["input_per_mtok"] is None:
+                continue
+            out["kimi-k3"] = {
+                "maps_to_official_model": "Kimi K3",
+                "vendor": "Moonshot",
+                "input_per_mtok": rates["input_per_mtok"],
+                "output_per_mtok": rates["output_per_mtok"],
+                "cache_read_per_mtok": rates["cache_read_per_mtok"],
+                "cache_write_per_mtok": rates["cache_write_per_mtok"],
+                "context_tier": "standard",
+                "source_url": SOURCES["moonshot"]["url"],
+            }
+    # common aliases
+    if "kimi-k3.1-pro" in out:
+        out["k3.1-pro"] = out["kimi-k3.1-pro"]
+    if "kimi-k3" in out:
+        out["k3"] = out["kimi-k3"]
+        out["k3-256k"] = out["kimi-k3"]
+    return out
+
+
+def index_google(html: str) -> dict[str, dict[str, Any]]:
+    text = html_lib.unescape(html)
+    out: dict[str, dict[str, Any]] = {}
+    for model in ("gemini-4-neon", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-3.5-flash-lite"):
+        marker = f"`{model}`"
+        idx = text.find(marker)
+        if idx < 0:
+            continue
+        chunk = text[idx : idx + 2500]
+        prices = re.findall(r"\$([0-9]+(?:\.[0-9]+)?)", chunk)
+        if len(prices) < 2:
+            continue
+        out[model] = {
+            "maps_to_official_model": model,
+            "vendor": "Google",
+            "input_per_mtok": float(prices[0]),
+            "output_per_mtok": float(prices[1]),
+            "cache_read_per_mtok": float(prices[2]) if len(prices) > 2 else None,
+            "cache_write_per_mtok": None,
+            "context_tier": "paid_standard",
+            "source_url": SOURCES["google"]["url"],
+        }
+    return out
+
+
+def load_catalog() -> dict[str, dict[str, Any]]:
+    catalog: dict[str, dict[str, Any]] = {}
+    errors: list[str] = []
+    loaders = {
+        "openai": index_openai,
+        "anthropic": index_anthropic,
+        "xai": index_xai,
+        "deepseek": index_deepseek,
+        "moonshot": index_moonshot,
+        "google": index_google,
+    }
+    for key, loader in loaders.items():
+        try:
+            body = fetch(SOURCES[key]["fetch_url"])
+            catalog.update(loader(body))
+        except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+            errors.append(f"{key}: {exc}")
+    if errors:
+        print("# fetch warnings:", "; ".join(errors), file=sys.stderr)
+    return catalog
+
+
+def resolve_official_key(model_id: str) -> str:
+    return ALIASES.get(model_id, model_id)
+
+
+def build_entry(model_id: str, catalog: dict[str, dict[str, Any]], today: str) -> dict[str, Any]:
+    official = resolve_official_key(model_id)
+    hit = catalog.get(official) or catalog.get(model_id)
+    base = {
+        "price_id": f"price_{model_id}_{today.replace('-', '')}",
+        "model_id": model_id,
+        "maps_to_official_model": official,
+        "currency": "USD",
+        "verified_at": today,
+    }
+    if not hit or hit.get("input_per_mtok") is None or hit.get("output_per_mtok") is None:
+        return {
+            **base,
+            "vendor": None,
+            "input_per_mtok": None,
+            "output_per_mtok": None,
+            "cache_read_per_mtok": None,
+            "cache_write_per_mtok": None,
+            "context_tier": None,
+            "source_type": "missing",
+            "source_url": None,
+            "missing_price": True,
+            "notes": "Official page fetch did not yield a list price; await user fill. Do not invent.",
+        }
+    return {
+        **base,
+        "vendor": hit["vendor"],
+        "maps_to_official_model": hit.get("maps_to_official_model", official),
+        "input_per_mtok": hit["input_per_mtok"],
+        "output_per_mtok": hit["output_per_mtok"],
+        "cache_read_per_mtok": hit.get("cache_read_per_mtok"),
+        "cache_write_per_mtok": hit.get("cache_write_per_mtok"),
+        "context_tier": hit.get("context_tier"),
+        "source_type": "official",
+        "source_url": hit.get("source_url"),
+        "missing_price": False,
+        "notes": hit.get(
+            "notes",
+            "Official list price (access channel ignored for acquisition).",
+        ),
+    }
+
+
+def read_model_ids(models_json: Path | None, cli_ids: list[str]) -> list[str]:
+    """Prefer explicit CLI ids; otherwise read the user's discovered inventory."""
+    ids: list[str] = []
+    if cli_ids:
+        ids.extend(cli_ids)
+        return ids
+    if models_json and models_json.is_file() and models_json.name != "null":
+        try:
+            data = json.loads(models_json.read_text())
+        except json.JSONDecodeError:
+            return ids
+        for item in data.get("models", []):
+            mid = item.get("id")
+            # Prefer currently available / known models; still include others so draft is complete.
+            if mid and mid not in ids:
+                ids.append(mid)
+    return ids
+
+
+def merge_preserve_manual(existing: dict[str, Any] | None, fresh: list[dict[str, Any]]) -> dict[str, Any]:
+    by_id = {p["model_id"]: p for p in (existing or {}).get("prices", []) if isinstance(p, dict) and "model_id" in p}
+    merged = []
+    seen = set()
+    for item in fresh:
+        mid = item["model_id"]
+        old = by_id.get(mid)
+        if old and old.get("user_overridden") and old.get("source_type") == "manual":
+            merged.append(old)
+        else:
+            merged.append(item)
+        seen.add(mid)
+    for mid, old in by_id.items():
+        if mid not in seen:
+            merged.append(old)
+    return {
+        "version": 1,
+        "currency": "USD",
+        "update_policy": "daily",
+        "source_priority": ["official", "manual"],
+        "verified_batch_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "notes": "Official API list prices fetched by scripts/fetch-official-prices.py. Host/channel billing may differ.",
+        "prices": merged,
+        "acquisition_policy": "official_only_then_user_override",
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Fetch official model list prices")
+    parser.add_argument("models", nargs="*", help="model ids; default: ~/.baxian/models.json")
+    parser.add_argument("--models-json", type=Path, default=Path.home() / ".baxian" / "models.json")
+    parser.add_argument("--existing", type=Path, default=Path.home() / ".baxian" / "pricing.json")
+    parser.add_argument("--out", type=Path, help="write pricing.json draft here")
+    parser.add_argument("--table", action="store_true", help="also print markdown table to stdout")
+    args = parser.parse_args()
+
+    model_ids = read_model_ids(args.models_json, args.models)
+    if not model_ids:
+        print("no models to price", file=sys.stderr)
+        return 2
+
+    catalog = load_catalog()
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    prices = [build_entry(mid, catalog, today) for mid in model_ids]
+
+    existing = None
+    if args.existing.is_file():
+        existing = json.loads(args.existing.read_text())
+    draft = merge_preserve_manual(existing, prices)
+
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(draft, ensure_ascii=False, indent=2) + "\n")
+
+    if args.table or not args.out:
+        print("| model | official | input | output | source |")
+        print("| --- | --- | ---: | ---: | --- |")
+        for item in prices:
+            print(
+                f"| {item['model_id']} | {item.get('maps_to_official_model')} | "
+                f"{item.get('input_per_mtok') if item.get('input_per_mtok') is not None else '—'} | "
+                f"{item.get('output_per_mtok') if item.get('output_per_mtok') is not None else '—'} | "
+                f"{item.get('source_type')} |"
+            )
+
+    found = sum(1 for p in prices if not p.get("missing_price"))
+    print(f"# fetched official prices for {found}/{len(prices)} models; catalog_keys={len(catalog)}", file=sys.stderr)
+    return 0 if found else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
