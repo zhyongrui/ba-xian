@@ -43,6 +43,10 @@ official_sources:
   deepseek:
     url: "https://api-docs.deepseek.com/quick_start/pricing"
     fetch_url: "https://api-docs.deepseek.com/quick_start/pricing.md"
+  zhipu:
+    url: "https://docs.bigmodel.cn/cn/guide/start/pricing"
+    fetch_url: "https://docs.bigmodel.cn/cn/guide/start/pricing.md"
+    currency: CNY
 
 # 用户侧 / 网关别名 → 官方价目里的模型键（忽略接入通道）
 model_aliases:
@@ -55,3 +59,7 @@ model_aliases:
   claude-sonnet-5-5: Claude Sonnet 5.5
   claude-opus-5-5: Claude Opus 5.5
   claude-fable-5-2: Claude Fable 5.2
+  glm-5.4: glm-5.4
+  glm-5.3: glm-5.3
+  glm-5.3-flash: glm-5.3-flash
+  glm-5.3-flashx: glm-5.3-flashx

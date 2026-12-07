@@ -50,6 +50,11 @@ SOURCES = {
         "url": "https://api-docs.deepseek.com/quick_start/pricing",
         "fetch_url": "https://api-docs.deepseek.com/quick_start/pricing.md",
     },
+    "zhipu": {
+        "vendor": "Zhipu",
+        "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+        "fetch_url": "https://docs.bigmodel.cn/cn/guide/start/pricing.md",
+    },
 }
 
 # user / gateway id -> official key used on vendor pages
@@ -63,6 +68,10 @@ ALIASES = {
     "claude-sonnet-5-5": "Claude Sonnet 5.5",
     "claude-opus-5-5": "Claude Opus 5.5",
     "claude-fable-5-2": "Claude Fable 5.2",
+    "glm-5.4": "glm-5.4",
+    "glm-5.3": "glm-5.3",
+    "glm-5.3-flash": "glm-5.3-flash",
+    "glm-5.3-flashx": "glm-5.3-flashx",
 }
 
 ANTHROPIC_ID = {
@@ -82,10 +91,18 @@ def fetch(url: str) -> str:
 
 def money(cell: str) -> float | None:
     cell = cell.strip()
-    if not cell or cell in {"-", "—", "N/A", "n/a"}:
+    if not cell or cell in {"-", "—", "N/A", "n/a", "不支持"}:
         return None
+    if "免费" in cell:
+        return 0.0
     match = re.search(r"\$?\s*([0-9]+(?:\.[0-9]+)?)", cell.replace(",", ""))
     return float(match.group(1)) if match else None
+
+
+def zhipu_model_id(name: str) -> str:
+    name = re.sub(r"<[^>]+>", "", name).strip()
+    name = name.split()[0] if name else ""
+    return name.lower().replace("_", "-")
 
 
 def parse_md_tables(text: str) -> list[list[str]]:
@@ -388,6 +405,62 @@ def index_google(html: str) -> dict[str, dict[str, Any]]:
     return out
 
 
+def index_zhipu(text: str) -> dict[str, dict[str, Any]]:
+    """Zhipu/BigModel official prices are CNY per million tokens."""
+    out: dict[str, dict[str, Any]] = {}
+    for table in parse_md_tables(text):
+        if not table:
+            continue
+        header = [h.lower() for h in table[0]]
+        if "模型名称" not in header and "model" not in header:
+            # Chinese headers
+            joined = " ".join(header)
+            if "输入单价" not in joined or "输出单价" not in joined:
+                continue
+        try:
+            i_name = next(i for i, h in enumerate(header) if "模型" in h or h == "model")
+            i_in = next(i for i, h in enumerate(header) if "输入单价" in h or h == "input")
+            i_out = next(i for i, h in enumerate(header) if "输出单价" in h or h == "output")
+        except StopIteration:
+            continue
+        i_cache = next((i for i, h in enumerate(header) if "缓存命中" in h), None)
+        for row in table[1:]:
+            if len(row) <= max(i_in, i_out, i_name):
+                continue
+            raw_name = re.sub(r"<[^>]+>", "", row[i_name]).strip()
+            # Prefer base tier rows; skip explicit long-context-only variants if base exists later.
+            if "输入长度" in raw_name and "≥" in raw_name:
+                continue
+            if "输入长度" in raw_name and "[0" not in raw_name and "0," not in raw_name:
+                # keep first tier only when name embeds length; normalize display name
+                pass
+            display = raw_name.split("输入")[0].strip() or raw_name
+            mid = zhipu_model_id(display)
+            if not mid.startswith("glm-") and not mid.startswith("cog"):
+                continue
+            inp = money(row[i_in])
+            outp = money(row[i_out])
+            if inp is None or outp is None:
+                continue
+            if mid in out:
+                continue
+            entry = {
+                "maps_to_official_model": display.split()[0],
+                "vendor": "Zhipu",
+                "currency": "CNY",
+                "input_per_mtok": inp,
+                "output_per_mtok": outp,
+                "cache_read_per_mtok": money(row[i_cache]) if i_cache is not None and i_cache < len(row) else None,
+                "cache_write_per_mtok": None,
+                "context_tier": "standard",
+                "source_url": SOURCES["zhipu"]["url"],
+                "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+            }
+            out[mid] = entry
+            out[display.split()[0]] = entry
+    return out
+
+
 def load_live_catalog() -> dict[str, dict[str, Any]]:
     catalog: dict[str, dict[str, Any]] = {}
     errors: list[str] = []
@@ -398,6 +471,7 @@ def load_live_catalog() -> dict[str, dict[str, Any]]:
         "deepseek": index_deepseek,
         "moonshot": index_moonshot,
         "google": index_google,
+        "zhipu": index_zhipu,
     }
     for key, loader in loaders.items():
         try:
@@ -492,6 +566,7 @@ def build_entry(
     return {
         **base,
         "vendor": hit.get("vendor"),
+        "currency": hit.get("currency") or "USD",
         "maps_to_official_model": hit.get("maps_to_official_model", official),
         "input_per_mtok": hit["input_per_mtok"],
         "output_per_mtok": hit["output_per_mtok"],
