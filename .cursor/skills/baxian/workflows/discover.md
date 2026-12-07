@@ -50,20 +50,43 @@
 
 - `runtime`：属于哪个运行时
 - `source`：auto / config / cli / manual
-- `status`：known / inferred / unknown
+- `status`：known / inferred / unknown / failed / rate_limited / auth_failed / timeout
 
-### 2. 整理草案并按运行时分组展示
+### 2. 连通性探测（必须测通不通）
+
+**只扫到名字不够。** 在展示终稿前，要对候选模型做极简连通性探测。  
+详见 `config/probe.yaml`。
+
+做法：
+
+1. 对每个「运行时 × 模型」发一次极简请求（默认提示词：`只回复OK`，超时约 45s）
+2. 优先跑本 Skill 脚本（若可读）：
+   ```bash
+   bash "$(dirname-of-skill)/scripts/probe-models.sh" claude_code model1 model2 ...
+   bash "$(dirname-of-skill)/scripts/probe-models.sh" codex model1 ...
+   bash "$(dirname-of-skill)/scripts/probe-models.sh" grok_cli model1 ...
+   ```
+3. 当前宿主（Cursor 会话）用宿主可委派/补全接口做等价极简探测；没有接口则标明 `skipped`，并告诉用户「本宿主无法自动实测」
+4. 默认串行，避免把额度打爆；连续限流则暂停该运行时后续探测并标 `rate_limited`
+5. 结果写入模型条目：
+   - `pass` → `status: known`，记 `probed_at`
+   - `fail` / `timeout` / `auth_failed` / `rate_limited` → 对应失败状态 + 简短原因（禁止带密钥）
+
+这是「通不通」探测，**不是**同题能力竞争，也不触发可探索性闸门里的副作用禁令（只发无害短请求）。
+
+### 3. 整理草案并按运行时分组展示
 
 使用 `templates/inventory_draft.md`。必须让用户看见：
 
 - 已扫描运行时列表
 - 跳过/缺失的运行时
 - 各运行时下的 Agents / Models / Reasoning
-- 建议 Combos（可跨运行时，但要标明调用通道）
+- **探测结果：通 / 不通 / 限流 / 未测**
+- 建议 Combos（跨运行时可先给子集，再由用户裁剪；默认建议只从 `known` 里挑）
 
 不要把不同运行时的模型混成「当前宿主也能直接选」——若需经 Claude Code / Codex 调用，Combo 里必须带上对应 agent/runtime。
 
-### 3. 允许用户修改 / 添加 / 删除
+### 4. 允许用户修改 / 添加 / 删除
 
 用户可：
 
@@ -71,10 +94,11 @@
 - 补上扫描遗漏的 Agent / 模型
 - 指定某些模型只能通过某运行时调用
 - 裁剪建议 Combo
+- 保留探测失败的模型（须保持 `failed` 等标记，默认不进调度建议）
 
 编辑过程可用可点单选推进（继续改 / 去最终确认）。
 
-### 4. 最终确认并入库
+### 5. 最终确认并入库
 
 `templates/inventory_confirm.md`：
 
@@ -86,10 +110,12 @@
 - `inventory_confirmed_at`
 - `scanned_runtimes`
 - `skipped_runtimes`
+- `probe_summary`（通/不通数量）
 - **按 `workflows/pricing.md` 更新 `pricing.json`（官方价优先）**
 - 自检：有可用模型时 `prices` 不得为空；缺价模型必须标出并告知用户
+- 自检：确认前应完成探测；若大量未测，须说明原因（限流/无接口）并征得用户同意
 
-### 5. 何时重扫
+### 6. 何时重扫
 
 - 用户安装了新的 CLI / Agent
 - 换机器或换账号

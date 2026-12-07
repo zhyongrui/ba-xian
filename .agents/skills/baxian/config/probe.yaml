@@ -1,0 +1,38 @@
+# 模型连通性探测：清单探索时要测「通不通」，不只扫名字
+probe:
+  enabled: true
+  required_before_confirm: true
+  prompt: "只回复OK"
+  timeout_seconds: 45
+  max_models_per_runtime: 30
+  concurrency: 1  # 默认串行，降低限流风险
+  stop_runtime_after_consecutive_rate_limits: 3
+
+  # 探测成功标准：进程退出码 0，且输出中能看到非空模型回复（不必严格等于 OK）
+  success_requires:
+    - exit_code_0
+    - non_empty_model_text
+
+  status_map:
+    pass: known
+    fail: failed
+    timeout: timeout
+    rate_limit: rate_limited
+    auth_error: auth_failed
+    skipped: inferred
+
+  # 各运行时如何发极简请求（按实际 CLI 调整；禁止打印密钥）
+  runtimes:
+    claude_code:
+      command: ["claude", "-p", "{{prompt}}", "--model", "{{model}}", "--output-format", "text"]
+    codex:
+      command: ["codex", "exec", "-m", "{{model}}", "--ephemeral", "--skip-git-repo-check", "-s", "read-only", "-c", "approval_policy=\"never\"", "{{prompt}}"]
+    grok_cli:
+      command: ["grok", "-p", "{{prompt}}", "--model", "{{model}}", "--no-auto-update"]
+    cursor_session:
+      # 当前宿主：用会话可委派能力做一次极简子代理/补全探测；无接口则标 skipped 并说明
+      method: host_minimal_completion
+
+  presentation:
+    show_pass_fail_table: true
+    allow_user_keep_failed: true  # 用户可坚持保留未通模型，但须标 failed

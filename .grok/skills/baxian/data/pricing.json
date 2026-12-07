@@ -2,7 +2,11 @@
   "version": 1,
   "currency": "USD",
   "update_policy": "daily",
-  "source_priority": ["official", "estimated", "manual"],
+  "source_priority": [
+    "official",
+    "estimated",
+    "manual"
+  ],
   "verified_batch_at": "2026-12-07T15:00:00Z",
   "notes": "Official API list prices where available. Host/Cursor plan billing may differ from raw API. Long-context tiers omitted unless noted.",
   "prices": [
@@ -19,7 +23,7 @@
       "source_type": "official",
       "source_url": "https://docs.grok.com/developers/pricing",
       "verified_at": "2026-12-07",
-      "notes": "Prompt >=200k: input 4 / cached 1 / output 12. Fast variant (Cursor/Grok Build) is higher and plan-billed."
+      "notes": "Official list price (access channel ignored for acquisition). Prompt >=200k: input 4 / cached 1 / output 12. Fast variant (Cursor/Grok Build) is higher and plan-billed."
     },
     {
       "price_id": "price_cursor-grok-4.6_20261207",
@@ -35,7 +39,7 @@
       "source_type": "official",
       "source_url": "https://docs.grok.com/developers/pricing",
       "verified_at": "2026-12-07",
-      "notes": "Mapped to official grok-4.6 API rates. Cursor wrapper billing may differ."
+      "notes": "Official list price (access channel ignored for acquisition). Mapped to official grok-4.6 API rates. Cursor wrapper billing may differ."
     },
     {
       "price_id": "price_claude-fable-5-2_20261207",
@@ -51,7 +55,7 @@
       "source_type": "official",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "verified_at": "2026-12-07",
-      "notes": "5m cache write $10/MTok; 1h cache write $16/MTok."
+      "notes": "Official list price (access channel ignored for acquisition). 5m cache write $10/MTok; 1h cache write $16/MTok."
     },
     {
       "price_id": "price_claude-opus-5-5_20261207",
@@ -67,7 +71,7 @@
       "source_type": "official",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "verified_at": "2026-12-07",
-      "notes": "5m cache write $5/MTok; 1h cache write $8/MTok."
+      "notes": "Official list price (access channel ignored for acquisition). 5m cache write $5/MTok; 1h cache write $8/MTok."
     },
     {
       "price_id": "price_claude-sonnet-5-5_20261207",
@@ -83,7 +87,7 @@
       "source_type": "official",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "verified_at": "2026-12-07",
-      "notes": "5m cache write $2.5/MTok; 1h cache write $4/MTok."
+      "notes": "Official list price (access channel ignored for acquisition). 5m cache write $2.5/MTok; 1h cache write $4/MTok."
     },
     {
       "price_id": "price_gpt-5.6-sol_20261207",
@@ -98,7 +102,7 @@
       "source_type": "official",
       "source_url": "https://developers.openai.com/api/docs/pricing",
       "verified_at": "2026-12-07",
-      "notes": "Long-context tier higher. cache_write uses 30m write column."
+      "notes": "Official list price (access channel ignored for acquisition). Long-context tier higher. cache_write uses 30m write column."
     },
     {
       "price_id": "price_gpt-6.2-astra_20261207",
@@ -113,7 +117,7 @@
       "source_type": "official",
       "source_url": "https://developers.openai.com/api/docs/pricing",
       "verified_at": "2026-12-07",
-      "notes": "Long-context: input 16 / output 60. cache_write uses 30m write column."
+      "notes": "Official list price (access channel ignored for acquisition). Long-context: input 16 / output 60. cache_write uses 30m write column."
     },
     {
       "price_id": "price_gpt-6.2-sol_20261207",
@@ -128,7 +132,7 @@
       "source_type": "official",
       "source_url": "https://developers.openai.com/api/docs/pricing",
       "verified_at": "2026-12-07",
-      "notes": "Long-context: input 4 / output 15."
+      "notes": "Official list price (access channel ignored for acquisition). Long-context: input 4 / output 15."
     },
     {
       "price_id": "price_gemini-4-neon_20261207",
@@ -140,11 +144,11 @@
       "cache_read_per_mtok": null,
       "cache_write_per_mtok": null,
       "context_tier": null,
-      "source_type": "estimated",
+      "source_type": "missing",
       "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
       "verified_at": "2026-12-07",
       "missing_price": true,
-      "notes": "Host wrapper name; official Gemini price not confidently mapped this round. Do not use for Better/Good cost ranking until filled."
+      "notes": "No official list price mapped yet; awaiting user fill. Baxian does not invent estimated numbers."
     },
     {
       "price_id": "price_kimi-k3_20261207",
@@ -156,11 +160,11 @@
       "cache_read_per_mtok": null,
       "cache_write_per_mtok": null,
       "context_tier": null,
-      "source_type": "estimated",
+      "source_type": "missing",
       "source_url": null,
       "verified_at": "2026-12-07",
       "missing_price": true,
-      "notes": "Official Moonshot price not filled this round."
+      "notes": "No official list price mapped yet; awaiting user fill. Baxian does not invent estimated numbers."
     },
     {
       "price_id": "price_muse-wonder-1.0_20261207",
@@ -172,11 +176,12 @@
       "cache_read_per_mtok": null,
       "cache_write_per_mtok": null,
       "context_tier": null,
-      "source_type": "estimated",
+      "source_type": "missing",
       "source_url": null,
       "verified_at": "2026-12-07",
       "missing_price": true,
-      "notes": "No public official API price mapped."
+      "notes": "No official list price mapped yet; awaiting user fill. Baxian does not invent estimated numbers."
     }
-  ]
+  ],
+  "acquisition_policy": "official_only_then_user_override"
 }

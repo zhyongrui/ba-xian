@@ -45,9 +45,16 @@ discovery:
     - never_exfiltrate_auth_files
     - redact_values_matching_key_token_secret_password
 
+  # 连通性探测（详见 probe.yaml）
+  probe:
+    enabled: true
+    required_before_confirm: true
+    never_mark_known_without_probe: true
+
   # 展示要求
   presentation:
     group_by_runtime: true
     show_which_hosts_were_scanned: true
     show_which_hosts_were_skipped: true
     ask_user_to_add_unscanned_runtimes: true
+    show_probe_results: true

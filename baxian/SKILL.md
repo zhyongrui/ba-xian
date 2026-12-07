@@ -43,7 +43,8 @@ description: >-
 9. 资源清单（Agent / 模型 / 推理强度）未与用户确认前，不得开始任务调度或同题竞争。
 10. 有外部唯一副作用、强鉴权绑定或不可逆操作的任务，禁止同题多 Combo 探索；必须单路执行。
 11. 资源发现必须是机器级多运行时扫描，禁止只扫当前宿主（例如只列 Cursor 模型而忽略 Claude Code / Codex / Grok 等）。
-12. 清单入库时必须同步维护 `pricing.json`：官方价作初值，**必须允许用户修改后确认**；缺失须标注并给用户补价机会，不得假装已有已确认成本数据。
+12. 模型清单在确认前必须做连通性探测；未实测不得标为可用 `known`。
+13. 价格：八仙**自动获取的唯一方式是官方标价**（与用户怎么接入无关，先映射底层官方模型再填）；填完必须给用户改，再确认入库。禁止自造 estimated 价；查不到就标 missing 请用户补。
 
 ## 持久化位置
 
@@ -119,21 +120,23 @@ description: >-
    - 读各自配置/模型缓存中的模型与默认推理档（**禁止打印密钥**）
    - 合并 `~/.baxian/` 已有登记
    - 优先执行本 Skill 的 `scripts/scan-inventory.sh`（若可读）做粗扫
-   - 标清 `runtime` + `known` / `inferred` / `unknown`
-2. **展示草案**：用 `templates/inventory_draft.md`，**按运行时分组**列出 Agents、Models、Reasoning、建议 Combos；写明扫了谁、谁缺失。
-3. **追问遗漏**：若结果几乎只有当前宿主，必须警告「清单不完整」，问用户还剩哪些 Agent/模型入口。
-4. **允许修改**：用户可对任意运行时下的项增删改，并裁剪 Combo。
-5. **最终确认（可点单选）**：见 `templates/inventory_confirm.md`。
-6. **入库**：确认后写入 `~/.baxian/agents.json`、`models.json`、`combos.json`（Combo 必须带调用通道/runtime）。
-7. **价格入库（必须，且可改）**：阅读 `workflows/pricing.md`。流程与模型探索同构：
-   - 先查官方价生成草案（`templates/pricing_draft.md`）
-   - **允许用户修改 / 添加 / 删除**任意价格（改成渠道价、套餐口径等）
-   - 再用可点单选最终确认（`templates/pricing_confirm.md`）后写入 `~/.baxian/pricing.json`
-   - 查不到则 `estimated`/`missing_price`，仍须给用户改/补的机会
+   - 标清 `runtime` + 初始状态
+2. **连通性探测（必须）**：阅读 `config/probe.yaml`。对候选模型发极简请求测「通不通」（可用 `scripts/probe-models.sh`）。只扫名字、不实测 → 不得把模型标成可用 `known`。通过→`known`；失败/超时/鉴权/限流分别标记。这是连通性探测，不是同题能力竞争。
+3. **展示草案**：用 `templates/inventory_draft.md`，**按运行时分组**列出 Agents、Models、Reasoning、探测结果、建议 Combos；写明扫了谁、谁缺失、谁通谁不通。
+4. **追问遗漏**：若结果几乎只有当前宿主，必须警告「清单不完整」，问用户还剩哪些 Agent/模型入口。
+5. **允许修改**：用户可对任意运行时下的项增删改，并裁剪 Combo；可保留未通模型但须保持失败标记。
+6. **最终确认（可点单选）**：见 `templates/inventory_confirm.md`。
+7. **入库**：确认后写入 `~/.baxian/agents.json`、`models.json`、`combos.json`（Combo 必须带调用通道/runtime；默认建议从已测通模型生成）。
+8. **价格入库（必须）**：阅读 `workflows/pricing.md` 与 `config/pricing.yaml`。
+   - **自动获取只认官方标价**：不管模型是经 Cursor / Claude Code / Codex / 中转来的，都先对齐底层官方模型，再从厂商定价页填初值
+   - 展示草案（`templates/pricing_draft.md`）
+   - **再让用户修改 / 添加 / 删除**（渠道价、套餐口径等 → `manual`）
+   - 可点确认（`templates/pricing_confirm.md`）后写入 `~/.baxian/pricing.json`
+   - 官方页没有的：标 `missing_price`，请用户补；**禁止八仙自己编 estimated 数字**
    - **禁止**只存模型、价格表仍为空，或未经用户确认就当终价
-8. 若历史清单明显只有单一宿主模型，或 `pricing.json` 的 `prices` 为空/未确认，应建议重扫/补价，不要默默沿用。
+9. 若历史清单明显只有单一宿主模型、大量模型未实测，或 `pricing.json` 的 `prices` 为空/未确认，应建议重扫/补测/补价，不要默默沿用。
 
-注意：本步是「机器上有哪些枪、从哪条通道开火、官方价多少」；后面的同题竞争才是「谁更擅长这个任务」。
+注意：本步是「机器上有哪些枪、通不通、从哪条通道开火、官方标价多少（可再改）」；后面的同题竞争才是「谁更擅长这个任务」。
 
 ### 4. 调度决策：先过可探索性闸门，再探索或单路路由
 
@@ -168,8 +171,8 @@ description: >-
 ### 5. 成本预估（不阻断）
 
 展示预估 Token / USD 费用（`templates/cost_estimate.md`）。  
-价格读 `~/.baxian/pricing.json`（官方价优先；未知价可估算但必须标注 `estimated`）。  
-若价格表为空或关键模型缺价：先走 `workflows/pricing.md` 补齐，再做 Better/Good 成本比较。  
+价格读 `~/.baxian/pricing.json`（已确认的表；其中初值来自官方标价，用户可已覆盖）。  
+若价格表为空、未确认或关键模型仍 missing：先走 `workflows/pricing.md`（官方获取 → 用户可改 → 确认），再做 Better/Good 成本比较。  
 **不做预算审批、不因费用高自动拒绝执行**；只让用户看见成本。  
 重试、切换、扩大探索会追加费用，需在报告中说明。
 
