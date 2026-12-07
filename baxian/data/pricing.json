@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "currency": "USD",
+  "update_policy": "daily",
+  "source_priority": ["official", "estimated", "manual"],
+  "prices": []
+}

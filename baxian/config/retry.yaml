@@ -1,0 +1,16 @@
+adaptive:
+  default_max_attempts: 3
+  absolute_max_attempts: 5
+  early_switch_if_no_gain_rounds: 2
+  on_requirement_misunderstanding: reopen_contract
+
+by_difficulty:
+  L1: 2
+  L2: 3
+  L3: 4
+  L4: 5
+
+mode_bias:
+  best: prefer_more_retries_on_strong_combo
+  better: balanced
+  good: prefer_earlier_switch_to_cheaper_fallback

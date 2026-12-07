@@ -1,0 +1,63 @@
+# 可探索性闸门：决定任务能否进入「同题多 Combo 竞争」
+explorability:
+  default_when_uncertain: single_path  # 拿不准就单路，不要探索
+  notify_user_when_blocked: true
+
+  # 命中任一类 → 禁止同题探索，强制单路执行
+  block_exploration_if:
+    - side_effect_unique_external   # 外部唯一资源 / 真实副作用
+    - auth_bound_environment        # 强依赖用户登录态 / 本机凭证
+    - irreversible_or_hard_rollback # 难回滚或不可逆
+    - one_shot_explicit             # 用户明确只要做一次
+
+  allow_exploration_if:
+    - comparable_artifacts          # 结果可对比打分
+    - side_effects_controllable     # 副作用可控（本地文件/草稿）
+    - no_unique_external_mutation   # 不争用同一外部实体
+
+  # 启发式信号（中英常见说法；命中则倾向禁止探索）
+  heuristics_block:
+    - git push
+    - 推送
+    - 推到
+    - create repo
+    - 创建仓库
+    - GitHub
+    - GitLab
+    - publish
+    - 发版
+    - npm publish
+    - 发邮件
+    - send email
+    - 删除
+    - delete
+    - drop database
+    - 生产环境
+    - production
+    - 付款
+    - payment
+    - 权限
+    - public
+    - 公开仓库
+
+  # 启发式信号：倾向允许探索
+  heuristics_allow:
+    - 实现
+    - 重构
+    - 方案
+    - 润色
+    - 翻译
+    - 调试
+    - 设计
+    - review
+    - refactor
+    - implement
+    - write
+    - draft
+
+  learning:
+    skip_reason_field: exploration_skipped
+    # 禁止探索的任务不要拿来比较「谁更擅长该类任务」
+    do_not_update_comparative_capability: true
+    # 仍可记录单路执行的成功/失败（操作可靠性），与能力竞争分表
+    record_ops_outcome: true

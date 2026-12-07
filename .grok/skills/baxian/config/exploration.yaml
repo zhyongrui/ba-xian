@@ -1,0 +1,24 @@
+sample:
+  normal: [2, 3]
+  medium: [3, 5]
+  hard: [4, 8]
+  expand_step: 2
+  allow_full_explore_in_best: true
+
+parallel:
+  enabled: true
+  isolation: strict_no_cross_visibility
+  # Soft hint only; no budget hard-stop
+  suggested_max_parallel: 5
+
+reprobe:
+  strategy: confidence_plus_periodic
+  periodic_success_interval: 20
+  periodic_calendar_days: 14
+  min_confidence_for_direct_route: 0.7
+
+confidence:
+  # Single win is not mastery
+  min_samples_for_medium_confidence: 3
+  min_samples_for_high_confidence: 8
+  prefer_cross_difficulty_coverage: true

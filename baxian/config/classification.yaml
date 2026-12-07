@@ -1,0 +1,22 @@
+levels:
+  - l1: domain
+  - l2: type
+  - l3: stack_or_scene
+
+domains_example:
+  - coding
+  - writing
+  - analysis
+  - creative
+  - translation
+  - research_ops
+
+difficulty:
+  L1: "单步、标准、低风险"
+  L2: "多步骤但路径清晰"
+  L3: "需权衡或跨文件推理"
+  L4: "高不确定 / 高约束"
+
+notes:
+  - 分类在 Task Contract 中由用户确认后生效
+  - 误分类样本应标记 misclassified，不直接删除

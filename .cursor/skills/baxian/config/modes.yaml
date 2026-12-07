@@ -1,0 +1,24 @@
+skill:
+  name: "八仙"
+  id: "baxian"
+
+modes:
+  best:
+    display_name: "不差钱"
+    quality_floor: 90
+    explore_bias: high
+    cost_objective: ignore_within_reason
+  better:
+    display_name: "过日子"
+    quality_floor: 80
+    explore_bias: medium
+    cost_objective: min_cost_among_qualified
+  good:
+    display_name: "讨生活"
+    quality_floor: 60
+    explore_bias: low
+    cost_objective: min_cost_among_qualified
+
+defaults:
+  mode_if_unspecified: better
+  reuse_mode_in_continuous_task: true

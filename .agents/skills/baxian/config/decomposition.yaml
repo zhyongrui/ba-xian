@@ -1,0 +1,13 @@
+# V1.1 capability — keep off until capability DB is mature
+decomposition:
+  enabled: false
+  min_subtasks: 2
+  max_subtasks: 8
+  min_confidence_per_leaf: 0.7
+  require_user_confirm: true
+  prefer_whole_task_if:
+    - ambiguous_boundaries
+    - insufficient_leaf_confidence
+    - strong_context_coupling
+  on_missing_capability:
+    strategy: local_explore_or_keep_whole
