@@ -18,6 +18,10 @@ SKILL_DIR = Path(__file__).resolve().parent.parent
 FALLBACK_CATALOG_PATH = SKILL_DIR / "data" / "official_price_catalog.json"
 UA = "Baxian-PriceBot/1 (+https://baxian.zhiwu.net.cn)"
 TIMEOUT = 25
+# Display/compare currency is always USD. Non-USD official prices are converted.
+FX_CNY_USD_URL = "https://open.er-api.com/v6/latest/CNY"
+FX_FALLBACK_CNY_PER_USD = 7.10
+USD_ROUND = 4
 
 SOURCES = {
     "openai": {
@@ -87,6 +91,66 @@ def fetch(url: str) -> str:
     request = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/*,application/json"})
     with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
         return response.read().decode("utf-8", "ignore")
+
+
+def load_cny_to_usd_rate() -> tuple[float, str]:
+    """Return (USD per 1 CNY, source note)."""
+    try:
+        raw = fetch(FX_CNY_USD_URL)
+        data = json.loads(raw)
+        usd = float((data.get("rates") or {}).get("USD"))
+        if usd <= 0:
+            raise ValueError("invalid USD rate")
+        when = data.get("time_last_update_utc") or "live"
+        return usd, f"{FX_CNY_USD_URL} ({when})"
+    except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError, TypeError, KeyError) as exc:
+        usd = 1.0 / FX_FALLBACK_CNY_PER_USD
+        print(f"# fx warning: live CNY→USD failed ({exc}); using fallback 1 USD={FX_FALLBACK_CNY_PER_USD} CNY", file=sys.stderr)
+        return usd, f"fallback 1 USD = {FX_FALLBACK_CNY_PER_USD} CNY"
+
+
+def to_usd(amount: float | None, currency: str | None, cny_to_usd: float) -> float | None:
+    if amount is None:
+        return None
+    cur = (currency or "USD").upper()
+    if cur == "USD":
+        return round(float(amount), USD_ROUND)
+    if cur == "CNY":
+        return round(float(amount) * cny_to_usd, USD_ROUND)
+    raise ValueError(f"unsupported currency for USD normalize: {cur}")
+
+
+def normalize_hit_to_usd(hit: dict[str, Any], cny_to_usd: float, fx_source: str) -> dict[str, Any]:
+    """Return a copy with USD list prices; keep original_* when converted."""
+    out = dict(hit)
+    native = (hit.get("currency") or "USD").upper()
+    if native == "USD":
+        out["currency"] = "USD"
+        for key in ("input_per_mtok", "output_per_mtok", "cache_read_per_mtok", "cache_write_per_mtok"):
+            if out.get(key) is not None:
+                out[key] = round(float(out[key]), USD_ROUND)
+        return out
+
+    out["original_currency"] = native
+    out["original_input_per_mtok"] = hit.get("input_per_mtok")
+    out["original_output_per_mtok"] = hit.get("output_per_mtok")
+    out["original_cache_read_per_mtok"] = hit.get("cache_read_per_mtok")
+    out["original_cache_write_per_mtok"] = hit.get("cache_write_per_mtok")
+    out["fx_rate_to_usd"] = cny_to_usd if native == "CNY" else None
+    out["fx_source"] = fx_source
+    out["currency"] = "USD"
+    out["input_per_mtok"] = to_usd(hit.get("input_per_mtok"), native, cny_to_usd)
+    out["output_per_mtok"] = to_usd(hit.get("output_per_mtok"), native, cny_to_usd)
+    out["cache_read_per_mtok"] = to_usd(hit.get("cache_read_per_mtok"), native, cny_to_usd)
+    out["cache_write_per_mtok"] = to_usd(hit.get("cache_write_per_mtok"), native, cny_to_usd)
+    note = hit.get("notes") or ""
+    conv = (
+        f"Converted from {native} official list price to USD "
+        f"(rate {cny_to_usd:.6f} USD/CNY via {fx_source}). "
+        f"Original: in {hit.get('input_per_mtok')} / out {hit.get('output_per_mtok')} {native}/MTok."
+    )
+    out["notes"] = f"{conv} {note}".strip()
+    return out
 
 
 def money(cell: str) -> float | None:
@@ -461,7 +525,7 @@ def index_zhipu(text: str) -> dict[str, dict[str, Any]]:
     return out
 
 
-def load_live_catalog() -> dict[str, dict[str, Any]]:
+def load_live_catalog(cny_to_usd: float, fx_source: str) -> dict[str, dict[str, Any]]:
     catalog: dict[str, dict[str, Any]] = {}
     errors: list[str] = []
     loaders = {
@@ -476,7 +540,8 @@ def load_live_catalog() -> dict[str, dict[str, Any]]:
     for key, loader in loaders.items():
         try:
             body = fetch(SOURCES[key]["fetch_url"])
-            catalog.update(loader(body))
+            for model_key, hit in loader(body).items():
+                catalog[model_key] = normalize_hit_to_usd(hit, cny_to_usd, fx_source)
         except (urllib.error.URLError, TimeoutError, ValueError) as exc:
             errors.append(f"{key}: {exc}")
     if errors:
@@ -484,7 +549,7 @@ def load_live_catalog() -> dict[str, dict[str, Any]]:
     return catalog
 
 
-def load_fallback_catalog() -> tuple[dict[str, dict[str, Any]], str | None]:
+def load_fallback_catalog(cny_to_usd: float, fx_source: str) -> tuple[dict[str, dict[str, Any]], str | None]:
     """Bundled official list-price snapshot shipped with the skill."""
     if not FALLBACK_CATALOG_PATH.is_file():
         return {}, None
@@ -501,7 +566,8 @@ def load_fallback_catalog() -> tuple[dict[str, dict[str, Any]], str | None]:
                 continue
             if hit.get("input_per_mtok") is None or hit.get("output_per_mtok") is None:
                 continue
-            out[key] = dict(hit)
+            # Snapshot may still store native CNY; normalize at read time.
+            out[key] = normalize_hit_to_usd(dict(hit), cny_to_usd, fx_source)
     return out, snapshot_at
 
 
@@ -563,10 +629,10 @@ def build_entry(
             f"{f' (snapshot {fallback_snapshot_at})' if fallback_snapshot_at else ''}; "
             "live page did not yield a price. " + notes
         )
-    return {
+    entry = {
         **base,
         "vendor": hit.get("vendor"),
-        "currency": hit.get("currency") or "USD",
+        "currency": "USD",
         "maps_to_official_model": hit.get("maps_to_official_model", official),
         "input_per_mtok": hit["input_per_mtok"],
         "output_per_mtok": hit["output_per_mtok"],
@@ -578,6 +644,18 @@ def build_entry(
         "missing_price": False,
         "notes": notes,
     }
+    for key in (
+        "original_currency",
+        "original_input_per_mtok",
+        "original_output_per_mtok",
+        "original_cache_read_per_mtok",
+        "original_cache_write_per_mtok",
+        "fx_rate_to_usd",
+        "fx_source",
+    ):
+        if hit.get(key) is not None:
+            entry[key] = hit[key]
+    return entry
 
 
 def read_model_ids(models_json: Path | None, cli_ids: list[str]) -> list[str]:
@@ -620,9 +698,10 @@ def merge_preserve_manual(existing: dict[str, Any] | None, fresh: list[dict[str,
         "update_policy": "daily",
         "source_priority": ["official", "official_fallback", "manual"],
         "verified_batch_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "notes": "Official API list prices: live fetch first, then bundled official_price_catalog.json fallback. Host/channel billing may differ.",
+        "notes": "All list prices normalized to USD/MTok. Live fetch first, then bundled official_price_catalog.json fallback. Non-USD official pages keep original_* + fx_*. Host/channel billing may differ.",
         "prices": merged,
         "acquisition_policy": "official_live_then_bundled_fallback_then_user_override",
+        "currency": "USD",
     }
 
 
@@ -640,8 +719,10 @@ def main() -> int:
         print("no models to price", file=sys.stderr)
         return 2
 
-    live = load_live_catalog()
-    fallback, fallback_snapshot_at = load_fallback_catalog()
+    cny_to_usd, fx_source = load_cny_to_usd_rate()
+    print(f"# fx CNY→USD = {cny_to_usd:.6f} via {fx_source}", file=sys.stderr)
+    live = load_live_catalog(cny_to_usd, fx_source)
+    fallback, fallback_snapshot_at = load_fallback_catalog(cny_to_usd, fx_source)
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     prices = [build_entry(mid, live, fallback, today, fallback_snapshot_at) for mid in model_ids]
 

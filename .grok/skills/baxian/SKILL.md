@@ -131,6 +131,7 @@ description: >-
    - **自动获取只认官方标价**：不管模型是经 Cursor / Claude Code / Codex / 中转来的，都先按 `model_aliases` 对齐底层官方模型
    - **必须先跑** `scripts/fetch-official-prices.py`（读 `~/.baxian/models.json`，写草案）；禁止凭印象把有官网价的模型标成 missing
    - 直播抓取优先；抓不到再用 `data/official_price_catalog.json` 官方价快照兜底（`official_fallback`），仍不是编造
+   - **价格一律换算成 USD** 再入库/比价；非美元官方价保留原币与汇率痕迹
    - 渠道名（`cc.nselab.net` / crs / Cursor 套餐）只描述调用通道，不参与自动定价
    - 展示草案（`templates/pricing_draft.md`）
    - **再让用户修改 / 添加 / 删除**（渠道价、套餐口径等 → `manual`）

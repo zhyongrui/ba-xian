@@ -50,10 +50,11 @@ python3 "$(dirname-of-skill)/scripts/fetch-official-prices.py" \
 
 规则：
 
-- 货币默认 USD
+- **入库与比价一律 USD / MTok**
+- 非美元官方价（如智谱 CNY）抓到后按直播汇率换成 USD；保留 `original_*`、`fx_rate_to_usd`、`fx_source`
 - 标准档优先（不用 Batch / Fast / Ultrafast 覆盖标准价）
 - 宿主包装、中转、套餐**不参与自动定价**；最多在 notes 提醒「你的实际账单可能不同，确认前可改」
-- 兜底快照仍是官方标价存档，**不是**八仙自造 estimated
+- 兜底快照仍是官方标价存档，**不是**八仙自造 estimated；读快照时同样换算成 USD
 - 直播与快照都找不到：`missing_price: true`，**不要编数字**
 - 若本地已有同 `model_id` 的官方价且未过期，草案可合并展示，但新增模型仍须跑脚本
 

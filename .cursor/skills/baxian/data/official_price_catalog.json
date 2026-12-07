@@ -2,7 +2,8 @@
   "version": 1,
   "snapshot_at": "2026-12-07",
   "currency": "USD",
-  "notes": "Bundled official API list-price snapshot (USD vendors + Zhipu CNY). Used only when live fetch misses a model.",
+  "notes": "Bundled official API list-price snapshot normalized to USD/MTok. Non-USD sources keep original_* + fx_*.",
+  "fx_note": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)",
   "prices": {
     "gpt-6.2-astra": {
       "maps_to_official_model": "gpt-6.2-astra",
@@ -13,7 +14,7 @@
       "cache_write_per_mtok": 10.0,
       "context_tier": "standard_short",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-6.2-sol": {
       "maps_to_official_model": "gpt-6.2-sol",
@@ -24,7 +25,7 @@
       "cache_write_per_mtok": 2.5,
       "context_tier": "standard_short",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-6-astra": {
       "maps_to_official_model": "gpt-6-astra",
@@ -35,7 +36,7 @@
       "cache_write_per_mtok": 12.5,
       "context_tier": "standard_short",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-6.1-sol": {
       "maps_to_official_model": "gpt-6.1-sol",
@@ -46,7 +47,7 @@
       "cache_write_per_mtok": 2.5,
       "context_tier": "standard_short",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-6.1-terra": {
       "maps_to_official_model": "gpt-6.1-terra",
@@ -57,7 +58,7 @@
       "cache_write_per_mtok": 1.25,
       "context_tier": "standard_short",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-6-luna": {
       "maps_to_official_model": "gpt-6-luna",
@@ -68,7 +69,7 @@
       "cache_write_per_mtok": 0.125,
       "context_tier": "standard_short",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-6-sol": {
       "maps_to_official_model": "gpt-6-sol",
@@ -79,7 +80,7 @@
       "cache_write_per_mtok": 2.5,
       "context_tier": "standard_short",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-5.6-sol": {
       "maps_to_official_model": "gpt-5.6-sol",
@@ -90,7 +91,7 @@
       "cache_write_per_mtok": 6.25,
       "context_tier": "standard_short",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-5.6-terra": {
       "maps_to_official_model": "gpt-5.6-terra",
@@ -101,7 +102,7 @@
       "cache_write_per_mtok": 2.5,
       "context_tier": "standard_short",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-5.6-luna": {
       "maps_to_official_model": "gpt-5.6-luna",
@@ -112,7 +113,7 @@
       "cache_write_per_mtok": 0.25,
       "context_tier": "standard_short",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-5.5": {
       "maps_to_official_model": "gpt-5.5",
@@ -123,7 +124,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "standard_short",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-5.5-pro": {
       "maps_to_official_model": "gpt-5.5-pro",
@@ -134,7 +135,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "standard_short",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-5.4": {
       "maps_to_official_model": "gpt-5.4",
@@ -145,7 +146,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "standard_short",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-5.4-pro": {
       "maps_to_official_model": "gpt-5.4-pro",
@@ -156,7 +157,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "standard_short",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-5.4-mini": {
       "maps_to_official_model": "gpt-5.4-mini",
@@ -167,7 +168,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-5.4-nano": {
       "maps_to_official_model": "gpt-5.4-nano",
@@ -178,7 +179,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-5.2": {
       "maps_to_official_model": "gpt-5.2",
@@ -189,7 +190,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-5.2-pro": {
       "maps_to_official_model": "gpt-5.2-pro",
@@ -200,7 +201,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-5.1": {
       "maps_to_official_model": "gpt-5.1",
@@ -211,7 +212,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-5": {
       "maps_to_official_model": "gpt-5",
@@ -222,7 +223,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-5-mini": {
       "maps_to_official_model": "gpt-5-mini",
@@ -233,7 +234,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-5-nano": {
       "maps_to_official_model": "gpt-5-nano",
@@ -244,7 +245,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-5-pro": {
       "maps_to_official_model": "gpt-5-pro",
@@ -255,7 +256,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-4.1": {
       "maps_to_official_model": "gpt-4.1",
@@ -266,7 +267,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-4.1-mini": {
       "maps_to_official_model": "gpt-4.1-mini",
@@ -277,7 +278,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-4o": {
       "maps_to_official_model": "gpt-4o",
@@ -288,7 +289,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gpt-4o-mini": {
       "maps_to_official_model": "gpt-4o-mini",
@@ -299,7 +300,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "o3-pro": {
       "maps_to_official_model": "o3-pro",
@@ -310,7 +311,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "o3": {
       "maps_to_official_model": "o3",
@@ -321,7 +322,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://developers.openai.com/api/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Fable 5.2": {
       "maps_to_official_model": "Claude Fable 5.2",
@@ -332,7 +333,7 @@
       "cache_write_per_mtok": 10.0,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-fable-5-2": {
       "maps_to_official_model": "Claude Fable 5.2",
@@ -343,7 +344,7 @@
       "cache_write_per_mtok": 10.0,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Mythos 5.2": {
       "maps_to_official_model": "Claude Mythos 5.2",
@@ -354,7 +355,7 @@
       "cache_write_per_mtok": 10.0,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-mythos-5-2": {
       "maps_to_official_model": "Claude Mythos 5.2",
@@ -365,7 +366,7 @@
       "cache_write_per_mtok": 10.0,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Fable 5.1": {
       "maps_to_official_model": "Claude Fable 5.1",
@@ -376,7 +377,7 @@
       "cache_write_per_mtok": 12.5,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-fable-5-1": {
       "maps_to_official_model": "Claude Fable 5.1",
@@ -387,7 +388,7 @@
       "cache_write_per_mtok": 12.5,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Mythos 5.1": {
       "maps_to_official_model": "Claude Mythos 5.1",
@@ -398,7 +399,7 @@
       "cache_write_per_mtok": 12.5,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-mythos-5-1": {
       "maps_to_official_model": "Claude Mythos 5.1",
@@ -409,7 +410,7 @@
       "cache_write_per_mtok": 12.5,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Fable 5": {
       "maps_to_official_model": "Claude Fable 5",
@@ -420,7 +421,7 @@
       "cache_write_per_mtok": 12.5,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-fable-5": {
       "maps_to_official_model": "Claude Fable 5",
@@ -431,7 +432,7 @@
       "cache_write_per_mtok": 12.5,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Mythos 5": {
       "maps_to_official_model": "Claude Mythos 5",
@@ -442,7 +443,7 @@
       "cache_write_per_mtok": 12.5,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-mythos-5": {
       "maps_to_official_model": "Claude Mythos 5",
@@ -453,7 +454,7 @@
       "cache_write_per_mtok": 12.5,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Opus 5.5": {
       "maps_to_official_model": "Claude Opus 5.5",
@@ -464,7 +465,7 @@
       "cache_write_per_mtok": 5.0,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-opus-5-5": {
       "maps_to_official_model": "Claude Opus 5.5",
@@ -475,7 +476,7 @@
       "cache_write_per_mtok": 5.0,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Opus 5": {
       "maps_to_official_model": "Claude Opus 5",
@@ -486,7 +487,7 @@
       "cache_write_per_mtok": 6.25,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-opus-5": {
       "maps_to_official_model": "Claude Opus 5",
@@ -497,7 +498,7 @@
       "cache_write_per_mtok": 6.25,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Opus 4.8": {
       "maps_to_official_model": "Claude Opus 4.8",
@@ -508,7 +509,7 @@
       "cache_write_per_mtok": 6.25,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-opus-4-8": {
       "maps_to_official_model": "Claude Opus 4.8",
@@ -519,7 +520,7 @@
       "cache_write_per_mtok": 6.25,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Opus 4.7": {
       "maps_to_official_model": "Claude Opus 4.7",
@@ -530,7 +531,7 @@
       "cache_write_per_mtok": 6.25,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-opus-4-7": {
       "maps_to_official_model": "Claude Opus 4.7",
@@ -541,7 +542,7 @@
       "cache_write_per_mtok": 6.25,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Opus 4.6": {
       "maps_to_official_model": "Claude Opus 4.6",
@@ -552,7 +553,7 @@
       "cache_write_per_mtok": 6.25,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-opus-4-6": {
       "maps_to_official_model": "Claude Opus 4.6",
@@ -563,7 +564,7 @@
       "cache_write_per_mtok": 6.25,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Opus 4.5": {
       "maps_to_official_model": "Claude Opus 4.5",
@@ -574,7 +575,7 @@
       "cache_write_per_mtok": 6.25,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-opus-4-5": {
       "maps_to_official_model": "Claude Opus 4.5",
@@ -585,7 +586,7 @@
       "cache_write_per_mtok": 6.25,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Opus 4.1": {
       "maps_to_official_model": "Claude Opus 4.1",
@@ -596,7 +597,7 @@
       "cache_write_per_mtok": 18.75,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-opus-4-1": {
       "maps_to_official_model": "Claude Opus 4.1",
@@ -607,7 +608,7 @@
       "cache_write_per_mtok": 18.75,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Opus 4": {
       "maps_to_official_model": "Claude Opus 4",
@@ -618,7 +619,7 @@
       "cache_write_per_mtok": 18.75,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-opus-4": {
       "maps_to_official_model": "Claude Opus 4",
@@ -629,7 +630,7 @@
       "cache_write_per_mtok": 18.75,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Sonnet 5.5": {
       "maps_to_official_model": "Claude Sonnet 5.5",
@@ -640,7 +641,7 @@
       "cache_write_per_mtok": 2.5,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-sonnet-5-5": {
       "maps_to_official_model": "Claude Sonnet 5.5",
@@ -651,7 +652,7 @@
       "cache_write_per_mtok": 2.5,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Sonnet 5": {
       "maps_to_official_model": "Claude Sonnet 5",
@@ -662,7 +663,7 @@
       "cache_write_per_mtok": 2.5,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-sonnet-5": {
       "maps_to_official_model": "Claude Sonnet 5",
@@ -673,7 +674,7 @@
       "cache_write_per_mtok": 2.5,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Sonnet 4.6": {
       "maps_to_official_model": "Claude Sonnet 4.6",
@@ -684,7 +685,7 @@
       "cache_write_per_mtok": 3.75,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-sonnet-4-6": {
       "maps_to_official_model": "Claude Sonnet 4.6",
@@ -695,7 +696,7 @@
       "cache_write_per_mtok": 3.75,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Sonnet 4.5": {
       "maps_to_official_model": "Claude Sonnet 4.5",
@@ -706,7 +707,7 @@
       "cache_write_per_mtok": 3.75,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-sonnet-4-5": {
       "maps_to_official_model": "Claude Sonnet 4.5",
@@ -717,7 +718,7 @@
       "cache_write_per_mtok": 3.75,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Sonnet 4": {
       "maps_to_official_model": "Claude Sonnet 4",
@@ -728,7 +729,7 @@
       "cache_write_per_mtok": 3.75,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-sonnet-4": {
       "maps_to_official_model": "Claude Sonnet 4",
@@ -739,7 +740,7 @@
       "cache_write_per_mtok": 3.75,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Haiku 5.5": {
       "maps_to_official_model": "Claude Haiku 5.5",
@@ -750,7 +751,7 @@
       "cache_write_per_mtok": 0.625,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-haiku-5-5": {
       "maps_to_official_model": "Claude Haiku 5.5",
@@ -761,7 +762,7 @@
       "cache_write_per_mtok": 0.625,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "Claude Haiku 4.5": {
       "maps_to_official_model": "Claude Haiku 4.5",
@@ -772,7 +773,7 @@
       "cache_write_per_mtok": 1.25,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "claude-haiku-4-5": {
       "maps_to_official_model": "Claude Haiku 4.5",
@@ -783,84 +784,7 @@
       "cache_write_per_mtok": 1.25,
       "context_tier": "standard",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "notes": null
-    },
-    "grok-4.7": {
-      "maps_to_official_model": "grok-4.7",
-      "vendor": "xAI",
-      "input_per_mtok": 2.0,
-      "output_per_mtok": 6.0,
-      "cache_read_per_mtok": 0.5,
-      "cache_write_per_mtok": null,
-      "context_tier": "standard_lt_200k",
-      "source_url": "https://docs.grok.com/developers/pricing",
-      "notes": null
-    },
-    "grok-4.6": {
-      "maps_to_official_model": "grok-4.6",
-      "vendor": "xAI",
-      "input_per_mtok": 2.0,
-      "output_per_mtok": 6.0,
-      "cache_read_per_mtok": 0.5,
-      "cache_write_per_mtok": null,
-      "context_tier": "standard_lt_200k",
-      "source_url": "https://docs.grok.com/developers/pricing",
-      "notes": null
-    },
-    "grok-4.5": {
-      "maps_to_official_model": "grok-4.5",
-      "vendor": "xAI",
-      "input_per_mtok": 2.0,
-      "output_per_mtok": 6.0,
-      "cache_read_per_mtok": 0.3,
-      "cache_write_per_mtok": null,
-      "context_tier": "standard_lt_200k",
-      "source_url": "https://docs.grok.com/developers/pricing",
-      "notes": null
-    },
-    "grok-4.3": {
-      "maps_to_official_model": "grok-4.3",
-      "vendor": "xAI",
-      "input_per_mtok": 1.25,
-      "output_per_mtok": 2.5,
-      "cache_read_per_mtok": 0.2,
-      "cache_write_per_mtok": null,
-      "context_tier": "standard_lt_200k",
-      "source_url": "https://docs.grok.com/developers/pricing",
-      "notes": null
-    },
-    "grok-4.20-0309-reasoning": {
-      "maps_to_official_model": "grok-4.20-0309-reasoning",
-      "vendor": "xAI",
-      "input_per_mtok": 1.25,
-      "output_per_mtok": 2.5,
-      "cache_read_per_mtok": 0.2,
-      "cache_write_per_mtok": null,
-      "context_tier": "standard_lt_200k",
-      "source_url": "https://docs.grok.com/developers/pricing",
-      "notes": null
-    },
-    "grok-4.20-0309-non-reasoning": {
-      "maps_to_official_model": "grok-4.20-0309-non-reasoning",
-      "vendor": "xAI",
-      "input_per_mtok": 1.25,
-      "output_per_mtok": 2.5,
-      "cache_read_per_mtok": 0.2,
-      "cache_write_per_mtok": null,
-      "context_tier": "standard_lt_200k",
-      "source_url": "https://docs.grok.com/developers/pricing",
-      "notes": null
-    },
-    "grok-4.20-multi-agent-0309": {
-      "maps_to_official_model": "grok-4.20-multi-agent-0309",
-      "vendor": "xAI",
-      "input_per_mtok": 1.25,
-      "output_per_mtok": 2.5,
-      "cache_read_per_mtok": 0.2,
-      "cache_write_per_mtok": null,
-      "context_tier": "standard_lt_200k",
-      "source_url": "https://docs.grok.com/developers/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "deepseek-flash": {
       "maps_to_official_model": "deepseek-flash",
@@ -871,7 +795,8 @@
       "cache_write_per_mtok": null,
       "context_tier": "peak",
       "source_url": "https://api-docs.deepseek.com/quick_start/pricing",
-      "notes": "Official peak rates; off-peak is half. Use model id deepseek-flash on DeepSeek API."
+      "notes": "Official peak rates; off-peak is half. Use model id deepseek-flash on DeepSeek API.",
+      "currency": "USD"
     },
     "deepseek-v4.1-flash": {
       "maps_to_official_model": "deepseek-flash",
@@ -882,7 +807,8 @@
       "cache_write_per_mtok": null,
       "context_tier": "peak",
       "source_url": "https://api-docs.deepseek.com/quick_start/pricing",
-      "notes": "Official peak rates; off-peak is half. Use model id deepseek-flash on DeepSeek API."
+      "notes": "Official peak rates; off-peak is half. Use model id deepseek-flash on DeepSeek API.",
+      "currency": "USD"
     },
     "deepseek-v4-pro": {
       "maps_to_official_model": "deepseek-v4-pro",
@@ -893,7 +819,8 @@
       "cache_write_per_mtok": null,
       "context_tier": "peak",
       "source_url": "https://api-docs.deepseek.com/quick_start/pricing",
-      "notes": "Official peak rates; off-peak is half. Use model id deepseek-flash on DeepSeek API."
+      "notes": "Official peak rates; off-peak is half. Use model id deepseek-flash on DeepSeek API.",
+      "currency": "USD"
     },
     "kimi-k3.1-pro": {
       "maps_to_official_model": "Kimi K3.1 Pro",
@@ -904,18 +831,7 @@
       "cache_write_per_mtok": 2.0,
       "context_tier": "standard",
       "source_url": "https://platform.kimi.ai/docs/pricing/chat",
-      "notes": null
-    },
-    "Kimi K3.1 Pro": {
-      "maps_to_official_model": "Kimi K3.1 Pro",
-      "vendor": "Moonshot",
-      "input_per_mtok": 2.0,
-      "output_per_mtok": 10.0,
-      "cache_read_per_mtok": 0.2,
-      "cache_write_per_mtok": 2.0,
-      "context_tier": "standard",
-      "source_url": "https://platform.kimi.ai/docs/pricing/chat",
-      "notes": null
+      "currency": "USD"
     },
     "kimi-k3.1-pro-highspeed": {
       "maps_to_official_model": "Kimi K3.1 Pro Highspeed",
@@ -926,18 +842,7 @@
       "cache_write_per_mtok": 4.0,
       "context_tier": "standard",
       "source_url": "https://platform.kimi.ai/docs/pricing/chat",
-      "notes": null
-    },
-    "Kimi K3.1 Pro Highspeed": {
-      "maps_to_official_model": "Kimi K3.1 Pro Highspeed",
-      "vendor": "Moonshot",
-      "input_per_mtok": 4.0,
-      "output_per_mtok": 20.0,
-      "cache_read_per_mtok": 0.2,
-      "cache_write_per_mtok": 4.0,
-      "context_tier": "standard",
-      "source_url": "https://platform.kimi.ai/docs/pricing/chat",
-      "notes": null
+      "currency": "USD"
     },
     "kimi-k3": {
       "maps_to_official_model": "Kimi K3",
@@ -948,18 +853,7 @@
       "cache_write_per_mtok": 3.0,
       "context_tier": "standard",
       "source_url": "https://platform.kimi.ai/docs/pricing/chat",
-      "notes": null
-    },
-    "Kimi K3": {
-      "maps_to_official_model": "Kimi K3",
-      "vendor": "Moonshot",
-      "input_per_mtok": 3.0,
-      "output_per_mtok": 15.0,
-      "cache_read_per_mtok": 0.3,
-      "cache_write_per_mtok": 3.0,
-      "context_tier": "standard",
-      "source_url": "https://platform.kimi.ai/docs/pricing/chat",
-      "notes": null
+      "currency": "USD"
     },
     "k3.1-pro": {
       "maps_to_official_model": "Kimi K3.1 Pro",
@@ -970,7 +864,7 @@
       "cache_write_per_mtok": 2.0,
       "context_tier": "standard",
       "source_url": "https://platform.kimi.ai/docs/pricing/chat",
-      "notes": null
+      "currency": "USD"
     },
     "k3": {
       "maps_to_official_model": "Kimi K3",
@@ -981,7 +875,7 @@
       "cache_write_per_mtok": 3.0,
       "context_tier": "standard",
       "source_url": "https://platform.kimi.ai/docs/pricing/chat",
-      "notes": null
+      "currency": "USD"
     },
     "k3-256k": {
       "maps_to_official_model": "Kimi K3",
@@ -992,7 +886,7 @@
       "cache_write_per_mtok": 3.0,
       "context_tier": "standard",
       "source_url": "https://platform.kimi.ai/docs/pricing/chat",
-      "notes": null
+      "currency": "USD"
     },
     "gemini-4-neon": {
       "maps_to_official_model": "gemini-4-neon",
@@ -1003,7 +897,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "paid_standard",
       "source_url": "https://aistudio.google.com/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gemini-4-carbon": {
       "maps_to_official_model": "gemini-4-carbon",
@@ -1014,7 +908,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "paid_standard",
       "source_url": "https://aistudio.google.com/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gemini-4-hydrogen": {
       "maps_to_official_model": "gemini-4-hydrogen",
@@ -1025,7 +919,7 @@
       "cache_write_per_mtok": null,
       "context_tier": "paid_standard",
       "source_url": "https://aistudio.google.com/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "gemini-3.5-flash-lite": {
       "maps_to_official_model": "gemini-3.5-flash-lite",
@@ -1036,271 +930,425 @@
       "cache_write_per_mtok": null,
       "context_tier": "paid_standard",
       "source_url": "https://aistudio.google.com/docs/pricing",
-      "notes": null
+      "currency": "USD"
     },
     "glm-5.4": {
       "maps_to_official_model": "GLM-5.4",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 8.0,
-      "output_per_mtok": 28.0,
-      "cache_read_per_mtok": 2.0,
+      "currency": "USD",
+      "input_per_mtok": 1.1987,
+      "output_per_mtok": 4.1954,
+      "cache_read_per_mtok": 0.2997,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 8.0 / out 28.0 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 8.0,
+      "original_output_per_mtok": 28.0,
+      "original_cache_read_per_mtok": 2.0,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "GLM-5.4": {
       "maps_to_official_model": "GLM-5.4",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 8.0,
-      "output_per_mtok": 28.0,
-      "cache_read_per_mtok": 2.0,
+      "currency": "USD",
+      "input_per_mtok": 1.1987,
+      "output_per_mtok": 4.1954,
+      "cache_read_per_mtok": 0.2997,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 8.0 / out 28.0 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 8.0,
+      "original_output_per_mtok": 28.0,
+      "original_cache_read_per_mtok": 2.0,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "glm-5.3": {
       "maps_to_official_model": "GLM-5.3",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 8.0,
-      "output_per_mtok": 28.0,
-      "cache_read_per_mtok": 2.0,
+      "currency": "USD",
+      "input_per_mtok": 1.1987,
+      "output_per_mtok": 4.1954,
+      "cache_read_per_mtok": 0.2997,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 8.0 / out 28.0 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 8.0,
+      "original_output_per_mtok": 28.0,
+      "original_cache_read_per_mtok": 2.0,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "GLM-5.3": {
       "maps_to_official_model": "GLM-5.3",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 8.0,
-      "output_per_mtok": 28.0,
-      "cache_read_per_mtok": 2.0,
+      "currency": "USD",
+      "input_per_mtok": 1.1987,
+      "output_per_mtok": 4.1954,
+      "cache_read_per_mtok": 0.2997,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 8.0 / out 28.0 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 8.0,
+      "original_output_per_mtok": 28.0,
+      "original_cache_read_per_mtok": 2.0,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "glm-5.3-flash": {
       "maps_to_official_model": "GLM-5.3-Flash",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 0.8,
-      "output_per_mtok": 2.8,
-      "cache_read_per_mtok": 0.23,
+      "currency": "USD",
+      "input_per_mtok": 0.1199,
+      "output_per_mtok": 0.4195,
+      "cache_read_per_mtok": 0.0345,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 0.8 / out 2.8 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 0.8,
+      "original_output_per_mtok": 2.8,
+      "original_cache_read_per_mtok": 0.23,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "GLM-5.3-Flash": {
       "maps_to_official_model": "GLM-5.3-Flash",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 0.8,
-      "output_per_mtok": 2.8,
-      "cache_read_per_mtok": 0.23,
+      "currency": "USD",
+      "input_per_mtok": 0.1199,
+      "output_per_mtok": 0.4195,
+      "cache_read_per_mtok": 0.0345,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 0.8 / out 2.8 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 0.8,
+      "original_output_per_mtok": 2.8,
+      "original_cache_read_per_mtok": 0.23,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "glm-5.3-flashx": {
       "maps_to_official_model": "GLM-5.3-FlashX",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 2.0,
-      "output_per_mtok": 7.0,
-      "cache_read_per_mtok": 0.57,
+      "currency": "USD",
+      "input_per_mtok": 0.2997,
+      "output_per_mtok": 1.0488,
+      "cache_read_per_mtok": 0.0854,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 2.0 / out 7.0 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 2.0,
+      "original_output_per_mtok": 7.0,
+      "original_cache_read_per_mtok": 0.57,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "GLM-5.3-FlashX": {
       "maps_to_official_model": "GLM-5.3-FlashX",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 2.0,
-      "output_per_mtok": 7.0,
-      "cache_read_per_mtok": 0.57,
+      "currency": "USD",
+      "input_per_mtok": 0.2997,
+      "output_per_mtok": 1.0488,
+      "cache_read_per_mtok": 0.0854,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 2.0 / out 7.0 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 2.0,
+      "original_output_per_mtok": 7.0,
+      "original_cache_read_per_mtok": 0.57,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "glm-5.3-flashx-legal": {
       "maps_to_official_model": "GLM-5.3-FlashX-Legal",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 2.0,
-      "output_per_mtok": 7.0,
-      "cache_read_per_mtok": 0.57,
+      "currency": "USD",
+      "input_per_mtok": 0.2997,
+      "output_per_mtok": 1.0488,
+      "cache_read_per_mtok": 0.0854,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 2.0 / out 7.0 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 2.0,
+      "original_output_per_mtok": 7.0,
+      "original_cache_read_per_mtok": 0.57,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "GLM-5.3-FlashX-Legal": {
       "maps_to_official_model": "GLM-5.3-FlashX-Legal",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 2.0,
-      "output_per_mtok": 7.0,
-      "cache_read_per_mtok": 0.57,
+      "currency": "USD",
+      "input_per_mtok": 0.2997,
+      "output_per_mtok": 1.0488,
+      "cache_read_per_mtok": 0.0854,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 2.0 / out 7.0 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 2.0,
+      "original_output_per_mtok": 7.0,
+      "original_cache_read_per_mtok": 0.57,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "glm-5.2": {
       "maps_to_official_model": "GLM-5.2",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 8.0,
-      "output_per_mtok": 28.0,
-      "cache_read_per_mtok": 2.0,
+      "currency": "USD",
+      "input_per_mtok": 1.1987,
+      "output_per_mtok": 4.1954,
+      "cache_read_per_mtok": 0.2997,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 8.0 / out 28.0 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 8.0,
+      "original_output_per_mtok": 28.0,
+      "original_cache_read_per_mtok": 2.0,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "GLM-5.2": {
       "maps_to_official_model": "GLM-5.2",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 8.0,
-      "output_per_mtok": 28.0,
-      "cache_read_per_mtok": 2.0,
+      "currency": "USD",
+      "input_per_mtok": 1.1987,
+      "output_per_mtok": 4.1954,
+      "cache_read_per_mtok": 0.2997,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 8.0 / out 28.0 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 8.0,
+      "original_output_per_mtok": 28.0,
+      "original_cache_read_per_mtok": 2.0,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "glm-5.1": {
       "maps_to_official_model": "GLM-5.1",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 6.0,
-      "output_per_mtok": 24.0,
-      "cache_read_per_mtok": 1.3,
+      "currency": "USD",
+      "input_per_mtok": 0.899,
+      "output_per_mtok": 3.596,
+      "cache_read_per_mtok": 0.1948,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 6.0 / out 24.0 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 6.0,
+      "original_output_per_mtok": 24.0,
+      "original_cache_read_per_mtok": 1.3,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "GLM-5.1": {
       "maps_to_official_model": "GLM-5.1",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 6.0,
-      "output_per_mtok": 24.0,
-      "cache_read_per_mtok": 1.3,
+      "currency": "USD",
+      "input_per_mtok": 0.899,
+      "output_per_mtok": 3.596,
+      "cache_read_per_mtok": 0.1948,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 6.0 / out 24.0 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 6.0,
+      "original_output_per_mtok": 24.0,
+      "original_cache_read_per_mtok": 1.3,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "glm-5-turbo": {
       "maps_to_official_model": "GLM-5-Turbo",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 5.0,
-      "output_per_mtok": 22.0,
-      "cache_read_per_mtok": 1.2,
+      "currency": "USD",
+      "input_per_mtok": 0.7492,
+      "output_per_mtok": 3.2964,
+      "cache_read_per_mtok": 0.1798,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 5.0 / out 22.0 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 5.0,
+      "original_output_per_mtok": 22.0,
+      "original_cache_read_per_mtok": 1.2,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "GLM-5-Turbo": {
       "maps_to_official_model": "GLM-5-Turbo",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 5.0,
-      "output_per_mtok": 22.0,
-      "cache_read_per_mtok": 1.2,
+      "currency": "USD",
+      "input_per_mtok": 0.7492,
+      "output_per_mtok": 3.2964,
+      "cache_read_per_mtok": 0.1798,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 5.0 / out 22.0 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 5.0,
+      "original_output_per_mtok": 22.0,
+      "original_cache_read_per_mtok": 1.2,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "glm-5": {
       "maps_to_official_model": "GLM-5",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 4.0,
-      "output_per_mtok": 18.0,
-      "cache_read_per_mtok": 1.0,
+      "currency": "USD",
+      "input_per_mtok": 0.5993,
+      "output_per_mtok": 2.697,
+      "cache_read_per_mtok": 0.1498,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 4.0 / out 18.0 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 4.0,
+      "original_output_per_mtok": 18.0,
+      "original_cache_read_per_mtok": 1.0,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "GLM-5": {
       "maps_to_official_model": "GLM-5",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 4.0,
-      "output_per_mtok": 18.0,
-      "cache_read_per_mtok": 1.0,
+      "currency": "USD",
+      "input_per_mtok": 0.5993,
+      "output_per_mtok": 2.697,
+      "cache_read_per_mtok": 0.1498,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 4.0 / out 18.0 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 4.0,
+      "original_output_per_mtok": 18.0,
+      "original_cache_read_per_mtok": 1.0,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "glm-ocr": {
       "maps_to_official_model": "GLM-OCR",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 0.2,
-      "output_per_mtok": 0.2,
+      "currency": "USD",
+      "input_per_mtok": 0.03,
+      "output_per_mtok": 0.03,
       "cache_read_per_mtok": null,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 0.2 / out 0.2 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 0.2,
+      "original_output_per_mtok": 0.2,
+      "original_cache_read_per_mtok": null,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "GLM-OCR": {
       "maps_to_official_model": "GLM-OCR",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 0.2,
-      "output_per_mtok": 0.2,
+      "currency": "USD",
+      "input_per_mtok": 0.03,
+      "output_per_mtok": 0.03,
       "cache_read_per_mtok": null,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 0.2 / out 0.2 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 0.2,
+      "original_output_per_mtok": 0.2,
+      "original_cache_read_per_mtok": null,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "glm-5v-turbo": {
       "maps_to_official_model": "GLM-5V-Turbo",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 5.0,
-      "output_per_mtok": 22.0,
-      "cache_read_per_mtok": 1.2,
+      "currency": "USD",
+      "input_per_mtok": 0.7492,
+      "output_per_mtok": 3.2964,
+      "cache_read_per_mtok": 0.1798,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 5.0 / out 22.0 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 5.0,
+      "original_output_per_mtok": 22.0,
+      "original_cache_read_per_mtok": 1.2,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     },
     "GLM-5V-Turbo": {
       "maps_to_official_model": "GLM-5V-Turbo",
       "vendor": "Zhipu",
-      "currency": "CNY",
-      "input_per_mtok": 5.0,
-      "output_per_mtok": 22.0,
-      "cache_read_per_mtok": 1.2,
+      "currency": "USD",
+      "input_per_mtok": 0.7492,
+      "output_per_mtok": 3.2964,
+      "cache_read_per_mtok": 0.1798,
       "cache_write_per_mtok": null,
       "context_tier": "standard",
       "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "notes": "Official BigModel list price in CNY/MTok (access channel ignored for acquisition)."
+      "notes": "Converted from CNY official list price to USD (rate 0.149835 USD/CNY via https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)). Original: in 5.0 / out 22.0 CNY/MTok. Official BigModel list price in CNY/MTok (access channel ignored for acquisition).",
+      "original_currency": "CNY",
+      "original_input_per_mtok": 5.0,
+      "original_output_per_mtok": 22.0,
+      "original_cache_read_per_mtok": 1.2,
+      "original_cache_write_per_mtok": null,
+      "fx_rate_to_usd": 0.149835,
+      "fx_source": "https://open.er-api.com/v6/latest/CNY (Mon, 07 Dec 2026 00:02:31 +0000)"
     }
   }
 }

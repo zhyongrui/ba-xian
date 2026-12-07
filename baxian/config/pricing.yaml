@@ -21,6 +21,13 @@ user_override:
   overridden_source_type: manual
 
 currency_default: USD
+# 入库与比价一律换算成 USD；非美元官方价保留 original_* 与汇率痕迹
+normalize_to_usd: true
+fx:
+  # 直播拉汇率；失败则用 fallback_cny_per_usd（1 USD = N CNY）
+  cny_usd_url: "https://open.er-api.com/v6/latest/CNY"
+  fallback_cny_per_usd: 7.10
+  round_usd_per_mtok: 4
 update_policy: daily
 
 # 官方定价页（Agent 可读；脚本优先用 fetch_url）
@@ -46,7 +53,7 @@ official_sources:
   zhipu:
     url: "https://docs.bigmodel.cn/cn/guide/start/pricing"
     fetch_url: "https://docs.bigmodel.cn/cn/guide/start/pricing.md"
-    currency: CNY
+    native_currency: CNY  # 抓取后换算成 USD 再入库
 
 # 用户侧 / 网关别名 → 官方价目里的模型键（忽略接入通道）
 model_aliases:
