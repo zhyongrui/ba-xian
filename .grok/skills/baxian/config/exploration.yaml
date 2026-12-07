@@ -11,6 +11,21 @@ parallel:
   # Soft hint only; no budget hard-stop
   suggested_max_parallel: 5
 
+# 冷启动：经验不足时强制探索，摸清「什么情况用什么」
+cold_start:
+  enabled: true
+  # 该任务分类下可比探索样本少于此值 → 不得直接路由（闸门允许时）
+  min_samples_before_direct_route: 3
+  # 至少覆盖多少种「维度差异」（agent/runtime、model、reasoning 等）才算抽样合格
+  prefer_dimension_coverage: ["runtime_or_agent", "model", "reasoning"]
+  # 冷启动时即使 Good/Better 也必须探索；可用更小样本数
+  override_mode_low_explore_bias: true
+  sample_size_by_mode:
+    best: [3, 5]
+    better: [2, 3]
+    good: [2, 2]
+  user_message: "这类任务经验还不够，先用同题探索摸清更合适的 Agent / 模型 / 推理强度。"
+
 reprobe:
   strategy: confidence_plus_periodic
   periodic_success_interval: 20
@@ -22,3 +37,5 @@ confidence:
   min_samples_for_medium_confidence: 3
   min_samples_for_high_confidence: 8
   prefer_cross_difficulty_coverage: true
+  # 达到 medium 且跨难度覆盖后，才更常「按经验直派」
+  mature_routing_requires: ["min_samples_for_medium_confidence", "prefer_cross_difficulty_coverage"]

@@ -22,3 +22,5 @@ modes:
 defaults:
   mode_if_unspecified: better
   reuse_mode_in_continuous_task: true
+  # 冷启动时 explore_bias:low 不能跳过探索；见 config/exploration.yaml cold_start
+  cold_start_overrides_low_explore_bias: true
