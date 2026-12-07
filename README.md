@@ -22,7 +22,9 @@ node site/build.mjs
 
 部署域名写在 `site/config.json` 的 `origin`，当前为 `https://baxian.zhiwu.net.cn`。构建时会写进 `install.json`。页面上复制的提示词会按你正在打开的地址改写；正式上线前，让 `origin`、nginx 的 `server_name` 和真实域名一致，再重新构建。
 
-将 `site/dist/` 放到静态网站服务器，并安装 `site/baxian-download-counter.service` 与 `site/download-counter.py`。计数来自成功获取 `SKILL.md` 的次数，重复获取会重复计数，不代表独立用户。计数服务不保存 IP，也不读取任务内容。
+将 `site/dist/` 放到静态网站服务器，并安装 `site/baxian-download-counter.service` 与 `site/download-counter.py`。有人用 GET 打开 `/skill/SKILL.md` 时记一次；重复获取会重复计数，不代表独立用户。计数服务不保存 IP，也不读取任务内容。页面从 `/api/download-count` 读取这个数字。
+
+已安装的 skill 在每次开始调度前运行 `scripts/check_update.py`。距上次检查超过 8 小时，才向官网查询 `version.json`；发现新版本时按 `package-manifest.json` 覆盖 skill 文件，并保留 `.update-check.json`。这个过程不改 `~/.baxian/`。发布时要递增 `baxian/VERSION`，并在 `baxian/RELEASE_NOTES.md` 写上这一版的说明。
 
 本机预览：
 

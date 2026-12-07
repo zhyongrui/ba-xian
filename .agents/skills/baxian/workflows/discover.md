@@ -86,6 +86,8 @@
 - `inventory_confirmed_at`
 - `scanned_runtimes`
 - `skipped_runtimes`
+- **按 `workflows/pricing.md` 更新 `pricing.json`（官方价优先）**
+- 自检：有可用模型时 `prices` 不得为空；缺价模型必须标出并告知用户
 
 ### 5. 何时重扫
 

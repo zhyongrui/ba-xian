@@ -75,4 +75,6 @@
 - 更新 `~/.baxian/agents.json`
 - 更新 `~/.baxian/models.json`
 - 更新 `~/.baxian/combos.json`
+- **更新 `~/.baxian/pricing.json`（见 `workflows/pricing.md`）**
+- 向用户展示价格摘要；缺官方价的模型单独列出
 - 记录确认时间；被删除项标记 available=false 或移出活动集
