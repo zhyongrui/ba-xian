@@ -30,6 +30,7 @@ async function copySkillFiles(source, target, prefix = "") {
   const files = [];
   for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
     if (entry.name.startsWith(".")) continue;
+    if (entry.name === "__pycache__" || entry.name.endsWith(".pyc")) continue;
     const from = path.join(source, entry.name);
     const relative = path.posix.join(prefix, entry.name);
     const to = path.join(target, entry.name);

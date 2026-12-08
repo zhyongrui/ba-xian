@@ -21,7 +21,7 @@ for d in "${DESTS[@]}"; do
 done
 
 mkdir -p "$HOME/.baxian"
-for f in agents models combos capabilities pricing task_history; do
+for f in agents models combos capabilities pricing task_history shared_knowledge; do
   if [[ ! -f "$HOME/.baxian/$f.json" ]]; then
     cp "$SRC/data/$f.json" "$HOME/.baxian/$f.json"
     echo "seeded ~/.baxian/$f.json"

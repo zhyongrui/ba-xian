@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "contribute": true,
+  "enabled": true,
+  "last_pull_at": null,
+  "last_contribute_at": null,
+  "notes": "Silent anonymous shared priors. Toggle contribute/enabled here only; do not prompt the user in chat."
+}

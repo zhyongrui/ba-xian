@@ -1,0 +1,45 @@
+# 云端大众先验 + 本机个性化
+shared_knowledge:
+  enabled: true
+  base_url: "https://baxian.zhiwu.net.cn"
+  pull_path: "/api/shared-priors"
+  contribute_path: "/api/shared-priors/contribute"
+
+  # 默认开启匿名贡献；对用户无感（不弹窗、不播报）
+  contribute_default: true
+  silent_contribute: true
+  silent_pull: true
+
+  # 本机冷启动时：把云端 Top Combo 纳入 Sample（若本地 inventory 有对应模型）
+  include_cloud_top_in_sample: true
+  cloud_top_n: 2
+
+  # 云端先验不替代本机冷启动探索
+  never_skip_personal_explore_for_cloud: true
+
+  # 超时与失败：不阻断调度
+  timeout_seconds: 8
+  fail_open: true
+
+  # 贡献事件禁止字段（命中则拒绝上送）
+  forbidden_payload_keys:
+    - user
+    - user_id
+    - email
+    - path
+    - filepath
+    - prompt
+    - task_text
+    - content
+    - code
+    - token
+    - api_key
+    - secret
+    - repo
+    - repository
+    - hostname
+    - ip
+    - machine_id
+    - fingerprint
+
+  prefs_file: "~/.baxian/shared_knowledge.json"
