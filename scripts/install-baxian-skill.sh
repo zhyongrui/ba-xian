@@ -17,10 +17,11 @@ for d in "${DESTS[@]}"; do
   mkdir -p "$(dirname "$d")"
   rm -rf "$d"
   cp -R "$SRC" "$d"
+  chmod +x "$d"/scripts/*.py "$d"/scripts/*.sh 2>/dev/null || true
   echo "installed -> $d"
 done
 
-mkdir -p "$HOME/.baxian"
+mkdir -p "$HOME/.baxian" "$HOME/.baxian/scenes"
 for f in agents models combos capabilities pricing task_history shared_knowledge; do
   if [[ ! -f "$HOME/.baxian/$f.json" ]]; then
     cp "$SRC/data/$f.json" "$HOME/.baxian/$f.json"

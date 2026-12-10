@@ -23,6 +23,9 @@
 - 能隔离（独立 worktree / 副本目录 / 互不覆盖产物）
 - 不争用同一外部唯一实体
 
+多路会写同一目录时：先跑 `scripts/workspace-guard.py dirty`；脏且无法隔离 → **禁止探索**。  
+隔离优先：`workspace-guard.py prepare --mode auto`（git worktree，失败则 copy）。详见 `workflows/cast.md`。
+
 ### 闸门拿不准时
 
 默认 **单路**（`default_when_uncertain: single_path`）。  
@@ -74,6 +77,8 @@ python3 "$(dirname-of-skill)/scripts/shared-knowledge.py" pull \
 - 普通抽 2–3；中等 3–5；高难更大；Best 可扩大到相关全集。
 - 冷启动抽样**尽量覆盖**：不同运行时/Agent、不同模型档、不同推理强度、不同成本档，并包含云端 Top（若可得）。
 - **同题并行**：同一合同、互不可见、统一评分。
+- 跨本机 CLI 时走 `workflows/cast.md`：`cast-invoke.py`，`--me` 跳过当前宿主，场景优先 `plan`（方案）或隔离后的 `work`（写代码）。
+- 宿主能委派则优先宿主；cast 是补充通道，不是替代调度大脑。
 - 本轮结果只是证据；不要宣布「从此永远用 X」。
 - 诚实说明可能更费 Token，但为了以后少试错。
 

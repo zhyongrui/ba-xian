@@ -1,0 +1,27 @@
+# 本机多助手调用与工作区护栏（借鉴 agent-cast 的「手」，仍由八仙调度大脑决策）
+cast:
+  enabled: true
+  # 宿主已能稳定委派时优先用宿主；本机 CLI 作为跨运行时补充通道
+  prefer_host_delegation: true
+  mark_env: BAXIAN_CAST
+  # 被派出的子进程若已带此标记，禁止再往下派（防递归）
+  refuse_nested_cast: true
+  timeout_minutes: 60
+  retry_cooldown_seconds: 300
+  heartbeat_seconds: 60
+  state_file: ~/.baxian/cast_state.json
+  agents_registry: data/cast_agents.json
+
+  isolation:
+    # 写场景 / 同题多路写代码：工作区脏则先拦，再准备隔离副本
+    require_clean_for_write: true
+    prefer_git_worktree: true
+    copy_fallback: true
+    worktree_prefix: baxian-cast-
+    # 只读场景结束后比对快照；有文件变动则告警（非系统硬隔离）
+    readonly_snapshot_check: true
+
+  scenes:
+    builtin_dir: scenes
+    # 用户自定义场景，升级 skill 不覆盖
+    user_dir: ~/.baxian/scenes

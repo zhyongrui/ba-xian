@@ -35,9 +35,35 @@ discovery:
       how:
         - which_binary
         - try_grok_models
+    - id: gemini_cli
+      kind: cli
+      binaries: ["gemini"]
+      how:
+        - which_binary
+    - id: opencode
+      kind: cli
+      binaries: ["opencode"]
+      how:
+        - which_binary
+    - id: qwen
+      kind: cli
+      binaries: ["qwen"]
+      how:
+        - which_binary
+    - id: kimi
+      kind: cli
+      binaries: ["kimi"]
+      how:
+        - which_binary
     - id: manual_baxian
       kind: local_db
       paths: ["~/.baxian/agents.json", "~/.baxian/models.json", "~/.baxian/combos.json"]
+
+  # 本机 cast 可调用清单（与 discovery 互补；详见 data/cast_agents.json）
+  cast:
+    enabled: true
+    registry: data/cast_agents.json
+    scan_command: scripts/cast-invoke.py scan
 
   # 扫描时禁止做的事
   safety:

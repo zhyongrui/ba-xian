@@ -1,0 +1,96 @@
+[
+  {
+    "id": "claude_code",
+    "short": "Claude",
+    "name": "Claude Code",
+    "kind": "cli",
+    "binaries": ["claude"],
+    "paths": ["~/.claude/local/claude", "~/.local/bin/claude"],
+    "invoke": "claude",
+    "print_flags": ["-p", "--output-format", "text"],
+    "model_flag": "--model",
+    "effort_env": null
+  },
+  {
+    "id": "codex",
+    "short": "Codex",
+    "name": "Codex (OpenAI)",
+    "kind": "cli",
+    "binaries": ["codex"],
+    "paths": [],
+    "invoke": "codex",
+    "print_flags": ["exec", "--skip-git-repo-check"],
+    "model_flag": "--model",
+    "effort_flag": "-c",
+    "effort_template": "model_reasoning_effort=\"{effort}\""
+  },
+  {
+    "id": "grok_cli",
+    "short": "Grok",
+    "name": "Grok Build / agent CLI",
+    "kind": "cli",
+    "binaries": ["grok", "agent"],
+    "paths": [],
+    "invoke": "grok",
+    "print_flags": ["-p"],
+    "model_flag": "--model",
+    "effort_flag": null
+  },
+  {
+    "id": "gemini_cli",
+    "short": "Gemini CLI",
+    "name": "Gemini CLI",
+    "kind": "cli",
+    "binaries": ["gemini"],
+    "paths": [],
+    "invoke": "gemini",
+    "print_flags": ["-p"],
+    "model_flag": "--model",
+    "effort_flag": null
+  },
+  {
+    "id": "opencode",
+    "short": "OpenCode",
+    "name": "OpenCode",
+    "kind": "cli",
+    "binaries": ["opencode"],
+    "paths": [],
+    "invoke": "opencode",
+    "print_flags": ["run"],
+    "model_flag": "--model",
+    "effort_flag": null
+  },
+  {
+    "id": "qwen",
+    "short": "Qwen",
+    "name": "Qwen Code",
+    "kind": "cli",
+    "binaries": ["qwen"],
+    "paths": [],
+    "invoke": "qwen",
+    "print_flags": ["-p"],
+    "model_flag": "--model",
+    "effort_flag": null
+  },
+  {
+    "id": "kimi",
+    "short": "Kimi",
+    "name": "Kimi Code",
+    "kind": "cli",
+    "binaries": ["kimi"],
+    "paths": [],
+    "invoke": "kimi",
+    "print_flags": ["-p"],
+    "model_flag": "--model",
+    "effort_flag": null
+  },
+  {
+    "id": "cursor_session",
+    "short": "Cursor",
+    "name": "Current host session (no local CLI cast)",
+    "kind": "host",
+    "binaries": [],
+    "paths": [],
+    "invoke": null
+  }
+]

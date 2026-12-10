@@ -14,6 +14,17 @@ explorability:
     - comparable_artifacts          # 结果可对比打分
     - side_effects_controllable     # 副作用可控（本地文件/草稿）
     - no_unique_external_mutation   # 不争用同一外部实体
+    - isolatable_workspace          # 可 worktree / 副本隔离（多路写时必须）
+
+  # 多路会改同一工作区时：未隔离则视同禁止探索
+  require_isolation_when:
+    - parallel_writers_same_tree
+
+  isolation:
+    tool: scripts/workspace-guard.py
+    prefer: git_worktree
+    fallback: copy
+    block_if_dirty_and_cannot_isolate: true
 
   # 启发式信号（中英常见说法；命中则倾向禁止探索）
   heuristics_block:

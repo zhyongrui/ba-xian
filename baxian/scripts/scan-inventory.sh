@@ -22,6 +22,19 @@ scan_bin codex
 scan_bin grok
 scan_bin agent
 scan_bin cursor
+scan_bin gemini
+scan_bin opencode
+scan_bin qwen
+scan_bin kimi
+echo
+
+echo "## Cast layer (JSON)"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+if command -v python3 >/dev/null 2>&1; then
+  python3 "$SCRIPT_DIR/cast-invoke.py" scan 2>/dev/null || echo "cast.scan: unavailable"
+else
+  echo "cast.scan: python3 missing"
+fi
 echo
 
 echo "## Claude Code hints (no secrets)"

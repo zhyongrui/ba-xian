@@ -57,7 +57,7 @@ await writeFile(
 const prompt = `请为当前 Agent 安装八仙：读取 ${origin}/skill/package-manifest.json 中的 files 清单，逐项下载 ${origin}/skill/<相对路径> 并保留子目录，安装到个人 skills/baxian/。不要访问 GitHub。完成后告诉我如何调用。`;
 const manifest = {
   name: config.skillName,
-  description: "八仙多 Agent 调度 skill。先问用哪种模式：不差钱、过日子或讨生活，再确认交付，然后按 Agent、模型和推理强度派活。",
+  description: "八仙多 Agent 调度 skill。先问模式（不差钱/过日子/讨生活），再确认交付；按 Combo 路由，并可用本机 Cast 跨 CLI 协作与隔离探索。",
   prompt,
   skill: `${origin}/skill/SKILL.md`,
 };

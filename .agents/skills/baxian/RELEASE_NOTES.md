@@ -1,3 +1,10 @@
+# 八仙 v1.4.0
+
+- 借鉴本机多助手协作实践，补上 Cast「手」：`cast-invoke.py` 调用本机 CLI，防递归、跳过自己、失败冷却。
+- 新增协作场景 plan / check / work / review / ask（可在 `~/.baxian/scenes/` 覆盖）；审查要求「查过/推测」与风险「怎么发生」。
+- 新增工作区护栏：脏检查、git worktree/副本隔离、只读场景事后快照比对；多路写未隔离则禁止探索。
+- 资源发现扩大可选 CLI（gemini / opencode / qwen / kimi 等），扫描接入 cast 清单。
+
 # 八仙 v1.3.0
 
 - 增加云端无记名大众先验：冷启动静默拉取，探索时纳入云端 Top Combo，本机无经验仍须探索个人适配。

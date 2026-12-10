@@ -38,8 +38,9 @@
    - 推荐直接跑本 Skill 脚本（若可执行）：
      ```bash
      bash "$(dirname-of-skill)/scripts/scan-inventory.sh"
+     python3 "$(dirname-of-skill)/scripts/cast-invoke.py" scan
      ```
-     或等价地按脚本逻辑手扫。
+     或等价地按脚本逻辑手扫。Cast 扫描会标出哪些本机 CLI 可被 `workflows/cast.md` 真正调用。
 3. **本地八仙库**
    - `~/.baxian/agents.json` / `models.json` / `combos.json`
 4. **向用户追问遗漏**

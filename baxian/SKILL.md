@@ -2,7 +2,8 @@
 name: baxian
 description: >-
   八仙（Baxian）多 Agent 智能调度系统。通过多轮同题竞争探索 Agent+模型+推理强度
-  （Combo）能力，按不差钱/过日子/讨生活三种模式路由任务，评估质量、记录成本并自动学习。
+  （Combo）能力，按不差钱/过日子/讨生活三种模式路由任务，评估质量、记录成本并自动学习；
+  需要时用本机 Cast 层跨 CLI 协作（方案/审查/派活）并隔离工作区。
   在用户提到八仙、baxian、多 Agent 调度、选模型/推理强度、探索哪个 Agent 更强、
   Best/Better/Good、不差钱/过日子/讨生活，或需要主入口统筹多个 Agent 时使用。
 ---
@@ -57,12 +58,15 @@ description: >-
 13. 资源发现必须是机器级多运行时扫描，禁止只扫当前宿主（例如只列 Cursor 模型而忽略 Claude Code / Codex / Grok 等）。
 14. 模型清单在确认前必须做连通性探测；未实测不得标为可用 `known`。
 15. 价格：八仙**自动获取的唯一方式是官方标价**（与用户怎么接入无关，先映射底层官方模型再填）；填价前必须跑 `scripts/fetch-official-prices.py`。价格一律换算成 USD 再入库/比价。填完必须给用户改，再确认入库。禁止自造 estimated 价；查不到就标 missing 请用户补。
+16. **Cast 防递归**：环境已有 `BAXIAN_CAST=1` 时禁止再往下派本机 CLI；跳过当前宿主（`--me`）；失败遵守冷却。只读场景事后若文件被改动，须告警并降权该结果。
+17. **多路写必须隔离**：同题多 Combo 会改同一工作区时，先用 `scripts/workspace-guard.py` 做 worktree/副本；脏工作区且无法隔离则禁止探索、改单路。
 
 ## 持久化位置
 
-- **规则与模板**：本 Skill 目录
+- **规则与模板**：本 Skill 目录（含 `scenes/` 协作场景）
 - **运行时数据（优先）**：`~/.baxian/`  
-  文件：`agents.json`、`models.json`、`combos.json`、`capabilities.json`、`pricing.json`、`task_history.json`、`shared_knowledge.json`  
+  文件：`agents.json`、`models.json`、`combos.json`、`capabilities.json`、`pricing.json`、`task_history.json`、`shared_knowledge.json`、`cast_state.json`  
+  可选：`~/.baxian/scenes/`（用户自定义/覆盖场景，升级不擦）  
   若不存在，从本 Skill `data/` 种子文件复制后读写。
 - 更新本 Skill 时不得擦除 `~/.baxian/` 历史。
 
@@ -205,6 +209,13 @@ description: >-
 尽可能按 Combo 指定模型与推理强度。  
 记录耗时与 usage（有则 `actual`，无则 `estimated`）。
 
+跨本机 CLI 或需要场景化协作时，阅读 `workflows/cast.md`：
+
+- 宿主能委派 → 优先宿主；否则 `scripts/cast-invoke.py`
+- 方案/审查/派活模板：`scenes/*.md`（plan / check / work / review / ask）
+- 写隔离与只读快照：`scripts/workspace-guard.py`
+- 对方输出当线索，主入口核实后再采纳
+
 ### 7. 质量评估
 
 阅读 `workflows/evaluate.md` 与 `config/scoring.yaml`。
@@ -281,6 +292,8 @@ description: >-
 | 调阈值 | `config/*.yaml` |
 | 走阶段细节 | `workflows/*.md` |
 | 套对外格式 | `templates/*.md` |
+| 协作场景剧本 | `scenes/*.md` 或 `~/.baxian/scenes/` |
+| 本机 CLI 调用 | `workflows/cast.md`、`scripts/cast-invoke.py` |
 | 查/写历史能力 | `~/.baxian/*.json` |
 | 价格 | `~/.baxian/pricing.json` |
 | 完整设计背景 | `references/design-summary.md` |

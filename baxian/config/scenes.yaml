@@ -1,0 +1,35 @@
+# 协作场景索引。细则在 scenes/*.md；用户可在 ~/.baxian/scenes/ 覆盖同名或新增。
+scenes:
+  plan:
+    name: 各出一份方案
+    access: read
+    effort: high
+    prefer_runtimes: [claude_code, codex, grok_cli, cursor_session]
+    use_when: 方向未定、做法多种、做错代价大；探索/顾问阶段
+  check:
+    name: 帮我看方案
+    access: read
+    effort: high
+    max_rounds: 2
+    prefer_runtimes: [codex, claude_code, grok_cli]
+    use_when: 方案写好、动手前核对事实与风险
+  work:
+    name: 派活执行
+    access: write
+    effort: high
+    prefer_runtimes: [codex, claude_code]
+    use_when: 边界清楚、可独立验证的一块活；须隔离工作区
+  review:
+    name: 审改动
+    access: read
+    effort: high
+    max_rounds: 2
+    attach_diff: true
+    prefer_runtimes: [codex, claude_code, grok_cli]
+    use_when: 改完交付前交叉审查；评估阶段可作第二意见
+  ask:
+    name: 随便问
+    access: read
+    effort: medium
+    prefer_runtimes: [grok_cli, claude_code, codex]
+    use_when: 卡壳、取舍、套不进其他场景时听第二意见
