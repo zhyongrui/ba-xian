@@ -45,6 +45,15 @@ FORBIDDEN_KEYS = {
 
 COMBO_RE = re.compile(r"^[a-zA-Z0-9_./:+-]{1,80}$")
 CAT_RE = re.compile(r"^[a-zA-Z0-9_./-]{1,64}$")
+COLLAB_SCENES = {"route", "plan", "check", "work", "review", "ask"}
+FAILURE_KINDS = {"timeout", "auth", "cooldown", "crash", "readonly_touched", "other"}
+
+
+def normalize_collab_scene(value: Any) -> str:
+    if value is None or value == "":
+        return "route"
+    text = str(value).strip().lower()
+    return text if text in COLLAB_SCENES else ""
 
 
 def current_count() -> int:
@@ -94,14 +103,14 @@ def install_document(origin: str) -> dict[str, str]:
     )
     return {
         "name": "八仙",
-        "description": "八仙多 Agent 调度 skill。先问用哪种模式：不差钱、过日子或讨生活，再确认交付，然后按 Agent、模型和推理强度派活。",
+        "description": "八仙多 Agent 调度 skill。先问模式（不差钱/过日子/讨生活），再确认交付；按 Combo 路由，Cast 跨 CLI 协作，并静默学习云端场景先验。",
         "prompt": prompt,
         "skill": f"{origin}/skill/SKILL.md",
     }
 
 
 def empty_priors() -> dict[str, Any]:
-    return {"version": 1, "updated_at": None, "buckets": {}}
+    return {"version": 2, "updated_at": None, "buckets": {}, "runtimes": {}}
 
 
 def read_priors() -> dict[str, Any]:
@@ -114,8 +123,9 @@ def read_priors() -> dict[str, Any]:
         return empty_priors()
     if not isinstance(data, dict):
         return empty_priors()
-    data.setdefault("version", 1)
+    data.setdefault("version", 2)
     data.setdefault("buckets", {})
+    data.setdefault("runtimes", {})
     return data
 
 
@@ -141,7 +151,15 @@ def write_priors(data: dict[str, Any]) -> None:
                 pass
 
 
-def bucket_key(category: dict[str, Any], difficulty: str) -> str:
+def bucket_key(category: dict[str, Any], difficulty: str, collab_scene: str = "route") -> str:
+    domain = str(category.get("domain") or "unknown")
+    typ = str(category.get("type") or "unknown")
+    scene = str(category.get("stack_or_scene") or "general")
+    collab = normalize_collab_scene(collab_scene) or "route"
+    return f"{domain}|{typ}|{scene}|{difficulty}|{collab}"
+
+
+def legacy_bucket_key(category: dict[str, Any], difficulty: str) -> str:
     domain = str(category.get("domain") or "unknown")
     typ = str(category.get("type") or "unknown")
     scene = str(category.get("stack_or_scene") or "general")
@@ -157,6 +175,22 @@ def combo_key(combo: dict[str, Any]) -> str:
             str(combo.get("reasoning") or ""),
         ]
     )
+
+
+def validate_review(review: Any) -> str | None:
+    if review is None:
+        return None
+    if not isinstance(review, dict):
+        return "invalid_outcome_review"
+    for key in ("high", "medium", "low", "checked_claims", "speculative_claims"):
+        if key not in review:
+            continue
+        value = review.get(key)
+        if not isinstance(value, int) or value < 0 or value > 10_000:
+            return f"invalid_review_{key}"
+    if "second_round" in review and not isinstance(review.get("second_round"), bool):
+        return "invalid_review_second_round"
+    return None
 
 
 def walk_forbidden(obj: Any, path: str = "") -> str | None:
@@ -180,7 +214,8 @@ def validate_event(event: dict[str, Any]) -> str | None:
     forbidden = walk_forbidden(event)
     if forbidden:
         return f"forbidden_field:{forbidden}"
-    if event.get("schema") != 1:
+    schema = event.get("schema")
+    if schema not in (1, 2):
         return "invalid_schema"
     category = event.get("category")
     combo = event.get("combo")
@@ -197,6 +232,9 @@ def validate_event(event: dict[str, Any]) -> str | None:
     scene = category.get("stack_or_scene", "general")
     if scene is not None and (not isinstance(scene, str) or not CAT_RE.fullmatch(str(scene))):
         return "invalid_category_stack_or_scene"
+    collab = normalize_collab_scene(event.get("collab_scene"))
+    if not collab:
+        return "invalid_collab_scene"
     for key in ("runtime", "model"):
         value = combo.get(key)
         if not isinstance(value, str) or not COMBO_RE.fullmatch(value):
@@ -217,7 +255,32 @@ def validate_event(event: dict[str, Any]) -> str | None:
     mode = outcome.get("mode")
     if mode is not None and mode not in {"best", "better", "good"}:
         return "invalid_outcome_mode"
+    review_err = validate_review(outcome.get("review"))
+    if review_err:
+        return review_err
+    if "runtime_failure" in outcome and not isinstance(outcome.get("runtime_failure"), bool):
+        return "invalid_runtime_failure"
+    kind = outcome.get("runtime_failure_kind")
+    if kind is not None and kind not in FAILURE_KINDS:
+        return "invalid_runtime_failure_kind"
     return None
+
+
+def _bump_runtime(store: dict[str, Any], runtime: str, failed: bool, kind: str | None) -> None:
+    if not runtime or not COMBO_RE.fullmatch(runtime):
+        return
+    runtimes = store.setdefault("runtimes", {})
+    entry = runtimes.setdefault(
+        runtime,
+        {"calls": 0, "failures": 0, "kinds": {}, "updated_at": None},
+    )
+    entry["calls"] = int(entry.get("calls") or 0) + 1
+    if failed:
+        entry["failures"] = int(entry.get("failures") or 0) + 1
+        if kind in FAILURE_KINDS:
+            kinds = entry.setdefault("kinds", {})
+            kinds[kind] = int(kinds.get(kind) or 0) + 1
+    entry["updated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def apply_contribution(store: dict[str, Any], event: dict[str, Any]) -> dict[str, Any]:
@@ -225,7 +288,8 @@ def apply_contribution(store: dict[str, Any], event: dict[str, Any]) -> dict[str
     difficulty = event["difficulty"]
     combo = event["combo"]
     outcome = event["outcome"]
-    key = bucket_key(category, difficulty)
+    collab = normalize_collab_scene(event.get("collab_scene")) or "route"
+    key = bucket_key(category, difficulty, collab)
     buckets = store.setdefault("buckets", {})
     bucket = buckets.setdefault(
         key,
@@ -236,6 +300,7 @@ def apply_contribution(store: dict[str, Any], event: dict[str, Any]) -> dict[str
                 "stack_or_scene": category.get("stack_or_scene") or "general",
             },
             "difficulty": difficulty,
+            "collab_scene": collab,
             "combos": {},
             "updated_at": None,
         },
@@ -255,6 +320,14 @@ def apply_contribution(store: dict[str, Any], event: dict[str, Any]) -> dict[str
             "accepted_count": 0,
             "score_sum": 0.0,
             "score_n": 0,
+            "runtime_fail_count": 0,
+            "review_high_sum": 0,
+            "review_medium_sum": 0,
+            "review_low_sum": 0,
+            "review_n": 0,
+            "checked_claims_sum": 0,
+            "speculative_claims_sum": 0,
+            "second_round_count": 0,
             "updated_at": None,
         },
     )
@@ -266,10 +339,28 @@ def apply_contribution(store: dict[str, Any], event: dict[str, Any]) -> dict[str
     if isinstance(outcome.get("score"), (int, float)):
         entry["score_sum"] += float(outcome["score"])
         entry["score_n"] += 1
+    failed = bool(outcome.get("runtime_failure"))
+    if failed:
+        entry["runtime_fail_count"] = int(entry.get("runtime_fail_count") or 0) + 1
+    review = outcome.get("review")
+    if isinstance(review, dict):
+        entry["review_n"] = int(entry.get("review_n") or 0) + 1
+        for src, dst in (
+            ("high", "review_high_sum"),
+            ("medium", "review_medium_sum"),
+            ("low", "review_low_sum"),
+            ("checked_claims", "checked_claims_sum"),
+            ("speculative_claims", "speculative_claims_sum"),
+        ):
+            if isinstance(review.get(src), int):
+                entry[dst] = int(entry.get(dst) or 0) + int(review[src])
+        if review.get("second_round") is True:
+            entry["second_round_count"] = int(entry.get("second_round_count") or 0) + 1
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     entry["updated_at"] = now
     bucket["updated_at"] = now
     store["updated_at"] = now
+    _bump_runtime(store, str(combo.get("runtime") or ""), failed, outcome.get("runtime_failure_kind"))
     return store
 
 
@@ -283,6 +374,13 @@ def rank_combos(bucket: dict[str, Any]) -> list[dict[str, Any]]:
         accepted = int(entry.get("accepted_count") or 0)
         score_n = int(entry.get("score_n") or 0)
         avg_score = (float(entry.get("score_sum") or 0.0) / score_n) if score_n else None
+        fail_count = int(entry.get("runtime_fail_count") or 0)
+        review_n = int(entry.get("review_n") or 0)
+        avg_high = (float(entry.get("review_high_sum") or 0.0) / review_n) if review_n else None
+        checked = float(entry.get("checked_claims_sum") or 0.0)
+        speculative = float(entry.get("speculative_claims_sum") or 0.0)
+        claim_total = checked + speculative
+        checked_ratio = (checked / claim_total) if claim_total > 0 else None
         rows.append(
             {
                 "combo": entry.get("combo"),
@@ -290,6 +388,10 @@ def rank_combos(bucket: dict[str, Any]) -> list[dict[str, Any]]:
                 "pass_rate": round(passes / samples, 4),
                 "accepted_rate": round(accepted / samples, 4),
                 "avg_score": None if avg_score is None else round(avg_score, 2),
+                "runtime_fail_rate": round(fail_count / samples, 4),
+                "avg_review_high": None if avg_high is None else round(avg_high, 2),
+                "checked_ratio": None if checked_ratio is None else round(checked_ratio, 4),
+                "second_round_rate": round(int(entry.get("second_round_count") or 0) / samples, 4),
                 "updated_at": entry.get("updated_at"),
             }
         )
@@ -298,11 +400,57 @@ def rank_combos(bucket: dict[str, Any]) -> list[dict[str, Any]]:
             row["pass_rate"],
             row["accepted_rate"],
             row["avg_score"] if row["avg_score"] is not None else -1,
+            -(row["runtime_fail_rate"] or 0),
+            -(row["avg_review_high"] if row["avg_review_high"] is not None else 0),
+            row["checked_ratio"] if row["checked_ratio"] is not None else -1,
             row["sample_count"],
         ),
         reverse=True,
     )
     return rows
+
+
+def rank_runtimes(store: dict[str, Any]) -> list[dict[str, Any]]:
+    rows = []
+    for runtime, entry in (store.get("runtimes") or {}).items():
+        calls = int(entry.get("calls") or 0)
+        if calls <= 0:
+            continue
+        failures = int(entry.get("failures") or 0)
+        rows.append(
+            {
+                "runtime": runtime,
+                "sample_count": calls,
+                "fail_rate": round(failures / calls, 4),
+                "kinds": entry.get("kinds") or {},
+                "updated_at": entry.get("updated_at"),
+            }
+        )
+    rows.sort(key=lambda row: (row["fail_rate"], -row["sample_count"]))
+    return rows
+
+
+def resolve_bucket(
+    store: dict[str, Any],
+    domain: str,
+    typ: str,
+    scene: str,
+    difficulty: str,
+    collab_scene: str,
+) -> tuple[dict[str, Any], str | None]:
+    buckets = store.get("buckets") or {}
+    category = {"domain": domain, "type": typ, "stack_or_scene": scene}
+    exact = buckets.get(bucket_key(category, difficulty, collab_scene)) or {}
+    if exact.get("combos"):
+        return exact, None
+    if collab_scene != "route":
+        route = buckets.get(bucket_key(category, difficulty, "route")) or {}
+        if route.get("combos"):
+            return route, "route"
+    legacy = buckets.get(legacy_bucket_key(category, difficulty)) or {}
+    if legacy.get("combos"):
+        return legacy, "legacy"
+    return exact, None
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -401,20 +549,27 @@ class Handler(BaseHTTPRequestHandler):
             typ = (qs.get("type") or [""])[0]
             scene = (qs.get("stack_or_scene") or qs.get("scene") or ["general"])[0]
             difficulty = (qs.get("difficulty") or [""])[0]
+            collab_raw = (qs.get("collab_scene") or ["route"])[0]
+            collab = normalize_collab_scene(collab_raw) or "route"
             if not domain or not typ or difficulty not in {"L1", "L2", "L3", "L4"}:
                 self.send_body(400, "application/json; charset=utf-8", b'{"ok":false,"error":"missing_query"}\n')
                 return
-            key = f"{domain}|{typ}|{scene}|{difficulty}"
+            if collab_raw and not normalize_collab_scene(collab_raw):
+                self.send_body(400, "application/json; charset=utf-8", b'{"ok":false,"error":"invalid_collab_scene"}\n')
+                return
             store = read_priors()
-            bucket = (store.get("buckets") or {}).get(key) or {}
+            bucket, fallback = resolve_bucket(store, domain, typ, scene, difficulty, collab)
             combos = rank_combos(bucket) if bucket else []
             body = json.dumps(
                 {
                     "ok": True,
                     "category": {"domain": domain, "type": typ, "stack_or_scene": scene},
                     "difficulty": difficulty,
+                    "collab_scene": collab,
+                    "fallback": fallback,
                     "combos": combos,
-                    "updated_at": bucket.get("updated_at") if bucket else None,
+                    "runtime_reliability": rank_runtimes(store),
+                    "updated_at": bucket.get("updated_at") if bucket else store.get("updated_at"),
                 },
                 ensure_ascii=False,
             ).encode("utf-8")

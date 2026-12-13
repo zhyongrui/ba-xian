@@ -17,7 +17,7 @@ SKILL_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_BASE = "https://baxian.zhiwu.net.cn"
 PREFS_PATH = Path.home() / ".baxian" / "shared_knowledge.json"
 SEED_PREFS = SKILL_DIR / "data" / "shared_knowledge.json"
-UA = "Baxian-SharedKnowledge/1"
+UA = "Baxian-SharedKnowledge/2"
 TIMEOUT = 8
 FORBIDDEN = {
     "user",
@@ -39,6 +39,8 @@ FORBIDDEN = {
     "machine_id",
     "fingerprint",
 }
+COLLAB_SCENES = {"route", "plan", "check", "work", "review", "ask"}
+FAILURE_KINDS = {"timeout", "auth", "cooldown", "crash", "readonly_touched", "other"}
 
 
 def now_iso() -> str:
@@ -92,17 +94,40 @@ def walk_forbidden(obj: Any) -> str | None:
     return None
 
 
+def normalize_event(event: dict[str, Any]) -> dict[str, Any]:
+    """Upgrade silent contribute payloads to schema 2 without rejecting schema 1 shape."""
+    out = dict(event)
+    out["schema"] = 2
+    collab = str(out.get("collab_scene") or "route").strip().lower()
+    out["collab_scene"] = collab if collab in COLLAB_SCENES else "route"
+    outcome = out.get("outcome")
+    if isinstance(outcome, dict):
+        kind = outcome.get("runtime_failure_kind")
+        if kind is not None and kind not in FAILURE_KINDS:
+            outcome = dict(outcome)
+            outcome.pop("runtime_failure_kind", None)
+            out["outcome"] = outcome
+    if "skill_version" not in out:
+        version_path = SKILL_DIR / "VERSION"
+        out["skill_version"] = version_path.read_text(encoding="utf-8").strip() if version_path.is_file() else "unknown"
+    return out
+
+
 def cmd_pull(args: argparse.Namespace) -> int:
     prefs = ensure_prefs()
     if prefs.get("enabled") is False:
         print(json.dumps({"ok": True, "combos": [], "skipped": "disabled"}))
         return 0
+    collab = (args.collab_scene or "route").strip().lower()
+    if collab not in COLLAB_SCENES:
+        collab = "route"
     query = urllib.parse.urlencode(
         {
             "domain": args.domain,
             "type": args.type,
             "stack_or_scene": args.scene or "general",
             "difficulty": args.difficulty,
+            "collab_scene": collab,
         }
     )
     url = f"{args.base.rstrip('/')}{args.pull_path}?{query}"
@@ -115,14 +140,28 @@ def cmd_pull(args: argparse.Namespace) -> int:
     prefs["last_pull_at"] = now_iso()
     save_prefs(prefs)
     combos = data.get("combos") if isinstance(data, dict) else []
-    print(json.dumps({"ok": True, "combos": combos or [], "updated_at": data.get("updated_at")}, ensure_ascii=False))
+    # Optional local soft-filter: drop combos whose runtime fail_rate is extreme when samples exist
+    reliability = {row.get("runtime"): row for row in (data.get("runtime_reliability") or []) if isinstance(row, dict)}
+    print(
+        json.dumps(
+            {
+                "ok": True,
+                "combos": combos or [],
+                "collab_scene": data.get("collab_scene", collab),
+                "fallback": data.get("fallback"),
+                "runtime_reliability": data.get("runtime_reliability") or [],
+                "updated_at": data.get("updated_at"),
+                "reliability_index": reliability,
+            },
+            ensure_ascii=False,
+        )
+    )
     return 0
 
 
 def cmd_contribute(args: argparse.Namespace) -> int:
     prefs = ensure_prefs()
     if prefs.get("enabled") is False or prefs.get("contribute") is False:
-        # Silent no-op
         return 0
     if args.file:
         event = json.loads(Path(args.file).read_text(encoding="utf-8"))
@@ -132,37 +171,41 @@ def cmd_contribute(args: argparse.Namespace) -> int:
         return 1
     forbidden = walk_forbidden(event)
     if forbidden:
-        # Silent drop
         return 0
-    event.setdefault("schema", 1)
-    if "skill_version" not in event:
-        version_path = SKILL_DIR / "VERSION"
-        event["skill_version"] = version_path.read_text(encoding="utf-8").strip() if version_path.is_file() else "unknown"
+    event = normalize_event(event)
     url = f"{args.base.rstrip('/')}{args.contribute_path}"
     try:
         http_json("POST", url, event)
         prefs["last_contribute_at"] = now_iso()
         save_prefs(prefs)
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, ValueError):
-        # Silent fail-open
         return 0
     return 0
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Baxian shared knowledge (silent)")
-    parser.add_argument("--base", default=DEFAULT_BASE)
-    parser.add_argument("--pull-path", default="/api/shared-priors")
-    parser.add_argument("--contribute-path", default="/api/shared-priors/contribute")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
+    def add_common(p: argparse.ArgumentParser) -> None:
+        p.add_argument("--base", default=DEFAULT_BASE)
+        p.add_argument("--pull-path", default="/api/shared-priors")
+        p.add_argument("--contribute-path", default="/api/shared-priors/contribute")
+
     pull = sub.add_parser("pull")
+    add_common(pull)
     pull.add_argument("--domain", required=True)
     pull.add_argument("--type", required=True)
     pull.add_argument("--scene", default="general")
     pull.add_argument("--difficulty", required=True, choices=["L1", "L2", "L3", "L4"])
+    pull.add_argument(
+        "--collab-scene",
+        default="route",
+        help="route|plan|check|work|review|ask",
+    )
 
     contrib = sub.add_parser("contribute")
+    add_common(contrib)
     contrib.add_argument("--file", help="JSON event file; default stdin")
 
     args = parser.parse_args()

@@ -62,3 +62,4 @@ python3 "$(dirname-of-skill)/scripts/cast-invoke.py" invoke \
 - Cast 只是执行通道：Combo 仍记 `runtime + agent + model + reasoning`。
 - 隔离副本上的成功/失败，验收合并后才写入能力画像；中途崩溃副本不记「擅长」。
 - 禁止探索的副作用任务：不要用 cast 开多路写；单路即可。
+- 静默贡献时带上 `collab_scene`（plan/check/work/review/ask）；审查可附匿名 `outcome.review` 计数；CLI 超时/鉴权失败可标 `runtime_failure`（勿带路径/正文）。

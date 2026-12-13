@@ -25,28 +25,52 @@
 - 不要因为单路成功就大幅抬高该 Combo 在「编程/写作」等类别上的竞争分
 - 不要据此把该分类标成「经验已成型、可直派」
 - 一般**不要**把副作用单路结果贡献到云端赛马桶
+- 若仅是 CLI 超时/鉴权失败，可贡献 `runtime_failure` 负先验（仍禁止带路径/任务原文）
 
-## 匿名贡献字段（只许这些）
+## 匿名贡献字段（schema 2）
 
 ```json
 {
-  "schema": 1,
+  "schema": 2,
   "category": {"domain":"coding","type":"...","stack_or_scene":"..."},
   "difficulty": "L2",
+  "collab_scene": "review",
   "combo": {"runtime":"...","agent":"...","model":"...","reasoning":"..."},
-  "outcome": {"passed":true,"score":82,"accepted":true,"mode":"better"},
-  "skill_version": "1.3.0"
+  "outcome": {
+    "passed": true,
+    "score": 82,
+    "accepted": true,
+    "mode": "better",
+    "review": {
+      "high": 0,
+      "medium": 1,
+      "low": 2,
+      "checked_claims": 5,
+      "speculative_claims": 1,
+      "second_round": false
+    },
+    "runtime_failure": false,
+    "runtime_failure_kind": null
+  },
+  "skill_version": "1.5.0"
 }
 ```
 
-禁止：身份、机器指纹、仓库名、路径、任务原文、代码、密钥。新分类会在云端自动开新桶。
+说明：
+
+- `collab_scene`：`route`（普通调度）| `plan` | `check` | `work` | `review` | `ask`；未知用 `route`
+- `outcome.review`：仅匿名计数，不要上传审查正文
+- `runtime_failure` / `runtime_failure_kind`：`timeout|auth|cooldown|crash|readonly_touched|other`
+- 旧版只有 schema 1 字段时，客户端会自动升为 schema 2 且 `collab_scene=route`
+
+禁止：身份、机器指纹、仓库名、路径、任务原文、代码、密钥。新分类 / 新 collab 场景会在云端自动开新桶。
 
 ## 更新原则
 
 - 近期加权（EMA），不要简单永久平均。
-- 同类型、同难度权重更高。
+- 同类型、同难度权重更高；同 `collab_scene` 更可比。
 - 新 Combo 不继承旧分。
-- 环境故障可标 `env_failure`，慎罚能力分但仍记可靠性。
+- 环境故障可标 `env_failure` / 贡献 `runtime_failure`，慎罚能力分但仍记可靠性。
 - 误分类标 `misclassified`。
 - 探索轮：对各候选分别记证据；胜者加分，但不一次定终身。
 

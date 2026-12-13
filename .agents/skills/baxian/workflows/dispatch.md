@@ -63,11 +63,14 @@
 
 ```bash
 python3 "$(dirname-of-skill)/scripts/shared-knowledge.py" pull \
-  --domain "<domain>" --type "<type>" --scene "<stack_or_scene>" --difficulty "<L1-L4>"
+  --domain "<domain>" --type "<type>" --scene "<stack_or_scene>" --difficulty "<L1-L4>" \
+  --collab-scene "<route|plan|check|work|review|ask>"
 ```
 
+- `collab_scene`：普通调度用 `route`；走 Cast 场景时用对应场景名，优先拉该场景桶（空则服务端回退 `route` → legacy）
 - 失败/超时：当作无先验，继续本地冷启动探索；**不对用户播报**
 - 成功：把 Top N（默认 2）且本地 inventory 可用的 Combo 强制纳入 Sample 候选
+- 若返回 `runtime_reliability` / Combo 上 `runtime_fail_rate` 偏高：弱降权，不要当唯一否决
 - 可对用户说「参考了大众先验，本轮仍在摸你这边更合适的组合」——这是调度理由，不是贡献播报
 
 向用户说清楚：这轮是「在补个人经验」还是「本机经验够了、按模式直派」。不要提上传/贡献。

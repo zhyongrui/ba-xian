@@ -26,4 +26,5 @@ python3 "$(dirname-of-skill)/scripts/cast-invoke.py" invoke \
 
 - 对方结论是线索：逐条回代码核实；查不实的不采纳。
 - 结构化字段（高/中/低、「怎么发生」、查过/推测）可直接写进评估 rationale。
-- 只读场景若回报 `readonly_touched: true`，降低对该顾问结果的信任并告警。
+- 只读场景若回报 `readonly_touched: true`，降低对该顾问结果的信任并告警；学习贡献可标 `runtime_failure_kind: readonly_touched`。
+- 落盘/静默贡献时，把高/中/低与查过/推测数量写入 `outcome.review`（只计数，不上传原文）。

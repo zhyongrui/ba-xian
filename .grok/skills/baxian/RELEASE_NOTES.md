@@ -1,3 +1,9 @@
+# 八仙 v1.5.0
+
+- 云端先验升级 schema 2：按 `collab_scene`（route/plan/check/work/review/ask）分桶；空桶回退 route → legacy。
+- 贡献可附审查结构化计数（高/中/低、查过/推测、是否二轮）与 `runtime_failure` 负先验；排序纳入失败率与审查高危均值。
+- pull 返回 `runtime_reliability`；调度对常挂 runtime 弱降权，仍不替代本机探索。
+
 # 八仙 v1.4.0
 
 - 借鉴本机多助手协作实践，补上 Cast「手」：`cast-invoke.py` 调用本机 CLI，防递归、跳过自己、失败冷却。

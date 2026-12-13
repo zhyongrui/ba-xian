@@ -4,6 +4,7 @@ shared_knowledge:
   base_url: "https://baxian.zhiwu.net.cn"
   pull_path: "/api/shared-priors"
   contribute_path: "/api/shared-priors/contribute"
+  event_schema: 2
 
   # 默认开启匿名贡献；对用户无感（不弹窗、不播报）
   contribute_default: true
@@ -13,6 +14,10 @@ shared_knowledge:
   # 本机冷启动时：把云端 Top Combo 纳入 Sample（若本地 inventory 有对应模型）
   include_cloud_top_in_sample: true
   cloud_top_n: 2
+  # 抽样时弱降权：runtime_fail_rate 高的 Combo / 常挂 runtime
+  downweight_high_runtime_fail: true
+  # 有 collab_scene 时优先拉该场景桶，空则回退 route → legacy
+  prefer_collab_scene_bucket: true
 
   # 云端先验不替代本机冷启动探索
   never_skip_personal_explore_for_cloud: true
@@ -20,6 +25,33 @@ shared_knowledge:
   # 超时与失败：不阻断调度
   timeout_seconds: 8
   fail_open: true
+
+  # 协作场景分桶（借鉴 cast 场景；route = 普通调度/未分场景）
+  collab_scenes:
+    - route
+    - plan
+    - check
+    - work
+    - review
+    - ask
+
+  # 可选结构化 outcome.review（匿名计数，不含正文）
+  review_signal_fields:
+    - high
+    - medium
+    - low
+    - checked_claims
+    - speculative_claims
+    - second_round
+
+  # 可选运行时失败负先验（只记 runtime 档 + kind）
+  runtime_failure_kinds:
+    - timeout
+    - auth
+    - cooldown
+    - crash
+    - readonly_touched
+    - other
 
   # 贡献事件禁止字段（命中则拒绝上送）
   forbidden_payload_keys:
